@@ -218,5 +218,20 @@ Validation:
 - Verified checkout consent is optional and does not imply recording/transcription consent.
 - No build, checkout runtime, opt-out webhook, or live call test run. Migration not applied and no telephony provider selected.
 
+STEP 15 — TWILIO PSTN OUTBOUND VERIFICATION ADAPTER
+Status: IMPLEMENTED IN REPOSITORY; DISABLED BY DEFAULT; ACCOUNT SETUP REQUIRED
+- Added a protected voice worker for queued Twilio PSTN call tasks.
+- Added Twilio REST API call creation using E.164 Bangladesh numbers, verified caller ID, and status callbacks.
+- Added signed Twilio webhook routes for call introduction, Bangla/English keypad language selection, explicit confirm/decline/human-follow-up input, and call status updates.
+- Re-checks order-verification consent before call initiation and before continuing the call; enforces Asia/Dhaka 09:00–20:00 call window and max three attempts.
+- Call recording is disabled; speech transcripts are not collected or stored. Order status is not auto-confirmed from the call response; admin review remains required.
+- Added Twilio environment placeholders and readiness validation.
+- Important limitation: this is a bilingual automated keypad IVR, not a full conversational speech AI agent.
+
+Validation:
+- Reviewed Twilio Calls API request requirements, E.164/verified caller-ID requirement, webhook signature validation flow, and Bangladesh voice pricing documentation.
+- GitHub commits verified; no Twilio account, geo permissions, caller ID, billing, real phone call, build, or integration test was run.
+- Voice feature flag remains false by default. WhatsApp Calling and Messenger Calling adapters remain pending Meta business/app eligibility and separate provider integration.
+
 NEXT STEP
-STEP 15 — Add voice-provider adapter contract and a no-call-until-verified gate for PSTN/WhatsApp/Messenger calling; provider/region approval remains a prerequisite.
+STEP 16 — Add admin call-queue visibility and cancellation/review controls; then prepare the WhatsApp Calling and Messenger Calling eligibility-specific adapters.
