@@ -201,3 +201,11 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Keep pure phone normalization, Bangladesh E.164 conversion, local call-window boundaries, and opt-out keyword matching in a dependency-free validation module so Node's built-in test runner can exercise them.
 - Run `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` in branch CI.
 - Expand tests to provider signature verification, replay/idempotency, consent withdrawal, human takeover, outbound window checks, and call outcome state transitions before production activation.
+
+
+## Fail-closed channel activation (mandatory)
+- Every outbound customer channel must have its own server-only feature flag and compare it to the exact string `true`; missing/empty/other values mean disabled.
+- Facebook Messenger AI replies require `AI_AUTOMATION_MESSENGER_ENABLED=true`; `AI_AUTOMATION_EVENT_PIPELINE_ENABLED` controls normalized persistence only and must never be treated as the Messenger send permission.
+- WhatsApp and Instagram workers must check their channel flag before claiming queued events, and each outbound sender must re-check the same flag immediately before its provider API request. Disabled channels leave queued events unprocessed.
+- Turning a flag off must prevent any new provider send, even when credentials exist or stale events remain in the queue.
+- Add regression tests for disabled flags with valid credentials and for stale queued events before enabling any production channel.
