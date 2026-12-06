@@ -54,7 +54,7 @@
 - [ ] Disclose AI identity and obtain/record required consent before recording or transcription.
 
 ### Phase 4 — AI order verification
-- [ ] Queue eligible new orders for verification; never initiate a call without an allowed contact basis and consent/policy checks.
+- [x] Add optional checkout call-consent capture, latest-consent checks, WhatsApp STOP opt-out, and consent-gated verification call queue (actual call initiation pending approved provider/region adapter).
 - [ ] Ask customer to confirm order intent, items/quantity, delivery area/address, and payment/delivery expectations.
 - [ ] Record explicit outcomes: confirmed, customer-declined, unreachable, needs-human-review.
 - [ ] Use risk signals only for prioritization; do not claim that AI can prove an order is fake.
