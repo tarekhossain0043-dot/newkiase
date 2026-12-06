@@ -115,5 +115,19 @@ Validation:
 - Reviewed retry paths to avoid re-sending after confirmed provider success.
 - Build/lint/Meta sandbox tests and live Supabase checks were not run. Feature flag remains off until migration and sandbox validation.
 
+STEP 8 — FACEBOOK AND INSTAGRAM COMMENT INGESTION
+Status: IMPLEMENTED IN REPOSITORY; DISABLED BY DEFAULT; PROVIDER VALIDATION PENDING
+- Added signed POST/GET webhook at app/api/webhooks/meta-comments/route.ts for Facebook Page feed comments and Instagram comments.
+- Verifies Meta HMAC signature before parsing payloads.
+- Normalizes comment-created events, deduplicates by provider/comment ID, and stores comment conversations/messages for the unified inbox.
+- Ignores non-create events and does not publish automated public replies.
+- Added AI_AUTOMATION_META_COMMENTS_ENABLED=false to .env.example and admin readiness diagnostics.
+- Updated project skill.
+
+Validation:
+- Reviewed webhook fields, event schema provider values, conversation channel constraints, and message columns.
+- GitHub file commits verified.
+- Meta webhook subscriptions, app permissions, account eligibility, sandbox callbacks, build/lint tests, and live database tests have not been verified.
+
 NEXT STEP
-STEP 8 — Add a secure Facebook/Instagram comment webhook adapter using the verified Meta webhook pipeline; keep outbound replies disabled until permissions and policy windows are verified.
+STEP 9 — Add WhatsApp Business Platform inbound message webhook ingestion and normalized inbox persistence; keep outbound messaging behind policy/consent checks.
