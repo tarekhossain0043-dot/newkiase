@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { normalizePhoneForConsent, recordCustomerConsent } from "@/lib/ai-automation/consent";
+import { isCallOptOutKeyword } from "@/lib/ai-automation/validation.mjs";
 import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent, queueAutomationEventForWorker } from "@/lib/ai-automation/events";
 
 export const runtime = "nodejs";
@@ -145,7 +146,7 @@ export async function POST(request: Request) {
           });
 
           const optOutText = typeof normalized.content === "string" ? normalized.content.trim().toLocaleLowerCase() : "";
-          const isOptOut = ["stop", "stop all", "stop calls", "no calls", "বন্ধ", "কল বন্ধ", "কল করবেন না"].includes(optOutText);
+          const isOptOut = isCallOptOutKeyword(optOutText);
           if (isOptOut) {
             for (const purpose of ["order_verification_call", "call_recording", "call_transcription", "marketing"] as const) {
               await recordCustomerConsent({
