@@ -61,5 +61,18 @@ PENDING
 - Add voice provider adapters after provider/region eligibility validation.
 - Add consent-gated order verification call workflow.
 
+STEP 4 — ENVIRONMENT VALIDATION AND SAFE DIAGNOSTICS
+Status: IMPLEMENTED IN REPOSITORY; NOT LIVE-VERIFIED
+- Added lib/ai-automation/config.ts to validate server-side configuration for Messenger and the optional event pipeline.
+- Added admin-only GET /api/admin/ai-automation/status, protected with requireAdmin and no-store caching.
+- Diagnostics expose readiness booleans and missing environment variable names only; secret values are never returned.
+- Added AI_AUTOMATION_EVENT_PIPELINE_ENABLED=false and Meta/AI variable placeholders to .env.example.
+- Updated project skill and roadmap.
+
+Validation:
+- Reviewed required variable names against existing Messenger webhook and event service.
+- Confirmed status endpoint uses existing requireAdmin authorization pattern.
+- Build/lint/API runtime tests were not run; no production environment values were inspected or changed.
+
 NEXT STEP
-STEP 4 — Add safe environment configuration validation and diagnostics, including the event-pipeline feature gate.
+STEP 5 — Build the provider-neutral admin inbox APIs and conversation controls.
