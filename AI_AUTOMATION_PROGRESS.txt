@@ -129,5 +129,20 @@ Validation:
 - GitHub file commits verified.
 - Meta webhook subscriptions, app permissions, account eligibility, sandbox callbacks, build/lint tests, and live database tests have not been verified.
 
+STEP 9 — WHATSAPP BUSINESS INBOUND WEBHOOK
+Status: IMPLEMENTED IN REPOSITORY; DISABLED BY DEFAULT; PROVIDER VALIDATION PENDING
+- Added GET/POST /api/webhooks/whatsapp with Meta verification token and HMAC signature validation.
+- Normalizes inbound text/media message metadata into WhatsApp conversations and messages.
+- Ingests provider-scoped message events and sent/delivered/read/failed status callbacks idempotently.
+- Updates normalized message delivery status from WhatsApp status webhooks.
+- Does not send outbound replies or download media in webhook ingress.
+- Added WhatsApp environment placeholders and admin readiness diagnostics; feature flag defaults off.
+- Updated project skill.
+
+Validation:
+- Reviewed WhatsApp payload mapping against normalized schema constraints and message status enum.
+- GitHub commits verified.
+- WABA/phone number eligibility, permissions, webhook subscriptions, sandbox callbacks, build/lint tests, and live Supabase tests have not been verified.
+
 NEXT STEP
-STEP 9 — Add WhatsApp Business Platform inbound message webhook ingestion and normalized inbox persistence; keep outbound messaging behind policy/consent checks.
+STEP 10 — Add Instagram Direct message webhook ingestion using the Meta app, with channel-specific permissions and messaging-window controls; outbound replies remain disabled pending review.
