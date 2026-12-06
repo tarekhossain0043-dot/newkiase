@@ -233,5 +233,16 @@ Validation:
 - GitHub commits verified; no Twilio account, geo permissions, caller ID, billing, real phone call, build, or integration test was run.
 - Voice feature flag remains false by default. WhatsApp Calling and Messenger Calling adapters remain pending Meta business/app eligibility and separate provider integration.
 
+STEP 16 — ADMIN CALL QUEUE VISIBILITY AND CANCELLATION
+Status: IMPLEMENTED IN REPOSITORY; RUNTIME TESTING PENDING
+- Added admin GET call-log API and PATCH cancellation for queued calls only.
+- Added call queue table to /admin/ai-automation with phone, order, channel/provider, status, attempt count, timestamp, and cancel action.
+- Added audit record for admin call cancellation.
+- Updated project skill.
+
+Validation:
+- Reviewed API admin guard, allowed cancellation state, call-log fields, and UI endpoint usage.
+- GitHub commits verified; build/browser and provider callback tests not run.
+
 NEXT STEP
-STEP 16 — Add admin call-queue visibility and cancellation/review controls; then prepare the WhatsApp Calling and Messenger Calling eligibility-specific adapters.
+STEP 17 — Add Meta call-permission state capture and provider eligibility diagnostics for WhatsApp Calling and Messenger Calling. Do not initiate those calls until Meta permissions are granted.
