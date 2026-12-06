@@ -43,3 +43,15 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 ## Current implementation notes
 - Existing Messenger webhook and Messenger-specific handoff tables remain in place during the transition.
 - The new normalized automation schema is additive. Provider adapters and migration application are separate steps.
+
+
+## Shared event ingestion implementation
+- Use `lib/ai-automation/events.ts` as the server-only provider-neutral persistence boundary.
+- Verify provider signatures/tokens in the adapter before calling `ingestAutomationEvent`; its `signatureVerified` flag must never be set from untrusted request data.
+- Require provider-scoped event IDs and rely on the database unique constraint `(provider, event_id)` for concurrent-safe deduplication.
+- Reject unsupported providers, empty/oversized identifiers, non-object payloads, unverified events, and payloads larger than 64 KB.
+- Persist before acknowledging a webhook. A duplicate returns the existing event and must not trigger another customer-visible action.
+- Workers must claim events using `claimAutomationEvent`, then finish with `completeAutomationEvent` or `failAutomationEvent`. Only a processing event may transition to a terminal/retry state.
+- Keep webhook ingress short. Do not run LLM generation, send messages, or place calls inside the ingress persistence function.
+- The event service depends on migration `202612060001_ai_automation_foundation.sql`; it is not production-ready until that migration is applied and exercised against Supabase.
+- Store only the minimum provider payload required for replay/debugging; redact secrets and unnecessary personal data in provider adapters before ingestion.
