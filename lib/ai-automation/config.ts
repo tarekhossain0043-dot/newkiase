@@ -15,6 +15,11 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  whatsapp: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -45,6 +50,16 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const whatsappEnabled = process.env.AI_AUTOMATION_WHATSAPP_ENABLED === "true";
+  const whatsappMissing = missingVariables([
+    "META_APP_SECRET",
+    "WHATSAPP_VERIFY_TOKEN",
+    "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -59,6 +74,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       enabled: metaCommentsEnabled,
       configured: metaCommentsEnabled && metaCommentsMissing.length === 0,
       missing: metaCommentsEnabled ? metaCommentsMissing : [],
+    },
+    whatsapp: {
+      enabled: whatsappEnabled,
+      configured: whatsappEnabled && whatsappMissing.length === 0,
+      missing: whatsappEnabled ? whatsappMissing : [],
     },
   };
 }
