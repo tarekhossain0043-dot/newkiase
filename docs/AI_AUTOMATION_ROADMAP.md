@@ -62,7 +62,8 @@
 - [ ] Keep order status changes auditable and require explicit confirmation before marking confirmed.
 
 ### Phase 5 — Hardening and release
-- [ ] Unit/integration tests for signatures, replay/idempotency, retries, permissions, handoff, and order state transitions.
+- [x] Add focused unit tests for Bangladesh phone normalization, E.164 conversion, Dhaka call-window boundaries, and opt-out keywords (4/4 passed in CI).
+- [ ] Integration tests for signatures, replay/idempotency, retries, permissions, handoff, and order state transitions.
 - [x] GitHub Actions dependency install, ESLint, TypeScript, and Next.js production build (passed on feature branch; dedicated automated test suite remains pending).
 - [ ] Rate-limit handling, monitoring, alerting, retention controls, and operational runbooks.
 - [ ] End-to-end tests in provider sandbox/test accounts.
