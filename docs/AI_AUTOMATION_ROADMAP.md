@@ -28,8 +28,8 @@
 
 ### Phase 0 — Foundation and data model
 - [x] Record scope, language, channel targets, current repository baseline, and implementation phases.
-- [ ] Define normalized channel/event/conversation types and database migrations.
-- [ ] Add idempotency, delivery attempts, audit log, consent records, and provider connection status.
+- [x] Define normalized channel/event/conversation types and database migrations (migration authored; Supabase application pending).
+- [x] Add idempotency, delivery-attempt status, audit log, and purpose-specific consent records (schema authored; provider connection status remains pending).
 - [ ] Add environment-variable validation and safe diagnostics (never return secrets).
 
 ### Phase 1 — Unified inbox foundation
@@ -112,3 +112,8 @@ To be introduced only with the corresponding adapter:
 - Confirmed the selected single-business, bn-en, all-three-voice-channels scope.
 - Inspected the existing Messenger webhook, AI endpoint documentation, admin orders API, package scripts, and environment example.
 - Created this roadmap on the dedicated feature branch. No provider credentials were added and no live customer messaging/calling was enabled.
+
+
+## Step 1 implementation note — 2026-12-06
+
+Added `supabase/migrations/202612060001_ai_automation_foundation.sql` with six additive tables: conversations, messages, webhook events, consent records, call logs, and audit logs. RLS is enabled on all six tables with no browser-facing policies, so these records remain server-side by default. The migration is committed to the feature branch but has **not** been applied to the live Supabase project. See `docs/AI_AUTOMATION_SKILL.md` and `AI_AUTOMATION_PROGRESS.txt` for implementation rules and validation status.
