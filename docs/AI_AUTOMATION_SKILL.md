@@ -179,3 +179,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Admin cancellation is allowed only while a call is still queued; an active provider call requires a separate authenticated provider hangup action.
 - Keep queued/initiated/answered/completed/failed/no-answer outcomes distinct. Never mark an order confirmed solely because the call connected.
 - The current Twilio PSTN integration uses keypad responses and is not a full conversational AI voice agent. Do not enable until the provider, verified caller ID, geo permissions, and call flow have been tested.
+
+
+## Meta in-app calling permission rules
+- A generic website checkbox for an order-verification call does not replace Meta's separate per-recipient WhatsApp/Messenger call permission.
+- Store Meta call permission as separate purpose-specific consent: `whatsapp_call_permission` or `messenger_call_permission`.
+- Messenger permission replies are ingested only from signed Meta Page webhook notifications; accepted/declined state and expiry evidence are stored separately from general call consent.
+- WhatsApp Calling must remain blocked until the business sender is enabled for Calling and the recipient's explicit Meta call permission is received and current.
+- Messenger Calling must remain blocked until Page calling settings and the recipient's Messenger call permission are verified.
+- Do not initiate Meta in-app calls based only on the checkout call checkbox or the PSTN call consent record.
