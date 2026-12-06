@@ -66,3 +66,10 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Mark non-actionable echoes and human-owned conversations as ignored; mark successful AI responses processed; mark transient AI/Graph API failures retryable.
 - A webhook retry must encounter the existing provider/event key and must not send a second AI response.
 - Verify the pipeline in a Meta test page before enabling it for live traffic. The legacy path remains the default while the feature flag is unset.
+
+
+## Environment diagnostics
+- Keep feature flags and provider credentials server-side; do not prefix them with `NEXT_PUBLIC_`.
+- Use `lib/ai-automation/config.ts` for readiness checks. It may return only enabled/configured booleans and missing variable names, never values.
+- Expose configuration diagnostics only behind `requireAdmin()` and disable caching.
+- The normalized event pipeline is opt-in and defaults off. Enable it only after the migration is applied and a signed Meta sandbox event is verified end to end.
