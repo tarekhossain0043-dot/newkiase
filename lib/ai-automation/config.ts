@@ -20,6 +20,11 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  instagramDm: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -60,6 +65,16 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const instagramDmEnabled = process.env.AI_AUTOMATION_INSTAGRAM_DM_ENABLED === "true";
+  const instagramDmMissing = missingVariables([
+    "META_APP_SECRET",
+    "META_VERIFY_TOKEN",
+    "META_PAGE_ACCESS_TOKEN",
+    "META_INSTAGRAM_ACCOUNT_ID",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -79,6 +94,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       enabled: whatsappEnabled,
       configured: whatsappEnabled && whatsappMissing.length === 0,
       missing: whatsappEnabled ? whatsappMissing : [],
+    },
+    instagramDm: {
+      enabled: instagramDmEnabled,
+      configured: instagramDmEnabled && instagramDmMissing.length === 0,
+      missing: instagramDmEnabled ? instagramDmMissing : [],
     },
   };
 }
