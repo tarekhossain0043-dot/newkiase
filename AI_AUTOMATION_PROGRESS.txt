@@ -62,4 +62,4 @@ PENDING
 - Add consent-gated order verification call workflow.
 
 NEXT STEP
-STEP 3 — Integrate the existing Messenger webhook with shared event ingestion, preserving current human takeover behavior.
+STEP 4 — Add safe environment configuration validation and diagnostics, including the event-pipeline feature gate.
