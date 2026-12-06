@@ -71,3 +71,12 @@ export async function canInitiateOrderVerificationCall(phone: string) {
         : "Explicit order-verification call consent is not on record.",
   };
 }
+
+
+export async function canRecordCustomerCall(phone: string): Promise<boolean> {
+  return hasCurrentCustomerConsent(phone, "call_recording");
+}
+
+export async function canTranscribeCustomerCall(phone: string): Promise<boolean> {
+  return hasCurrentCustomerConsent(phone, "call_transcription");
+}
