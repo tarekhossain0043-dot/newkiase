@@ -38,7 +38,7 @@ export async function queueOrderVerificationCall(orderId: string, customerPhone:
     language: "bn-en",
     metadata: {
       source: "checkout_order_verification_consent",
-      provider_configured: provider !== "unconfigured",
+      provider_configured: provider === "twilio" && Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_CALLER_ID),
       permitted_call_window: { timezone: "Asia/Dhaka", start_hour: 9, end_hour: 20 },
       recording_allowed: false,
       transcription_allowed: false,
