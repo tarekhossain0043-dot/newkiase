@@ -109,9 +109,10 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
   const voiceEnabled = process.env.AI_AUTOMATION_VOICE_ENABLED === "true";
   const voiceMissing = missingVariables([
     "TELEPHONY_PROVIDER",
-    "TELEPHONY_API_KEY",
-    "TELEPHONY_API_SECRET",
-    "TELEPHONY_FROM_NUMBER",
+    "TWILIO_ACCOUNT_SID",
+    "TWILIO_AUTH_TOKEN",
+    "TWILIO_CALLER_ID",
+    "NEXT_PUBLIC_SITE_URL",
   ]);
 
   return {
