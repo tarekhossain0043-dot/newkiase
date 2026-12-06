@@ -36,6 +36,7 @@ type Readiness = {
   instagramDm: { enabled: boolean; configured: boolean; missing: string[] };
   linkedin: { enabled: boolean; configured: boolean; missing: string[] };
   worker: { configured: boolean; missing: string[] };
+  voice: { enabled: boolean; configured: boolean; missing: string[] };
 };
 
 const channelLabels: Record<string, string> = {
@@ -143,6 +144,7 @@ export default function AiAutomationInboxPage() {
           <div><span>Instagram DMs</span><b className={readiness?.instagramDm.configured ? "is-ready" : "is-pending"}>{readiness?.instagramDm.enabled ? (readiness.instagramDm.configured ? "Enabled" : "Missing config") : "Disabled"}</b></div>
           <div><span>LinkedIn</span><b className={readiness?.linkedin.configured ? "is-ready" : "is-pending"}>{readiness?.linkedin.enabled ? (readiness.linkedin.configured ? "Enabled" : "Missing config") : "Disabled"}</b></div>
           <div><span>Background worker</span><b className={readiness?.worker.configured ? "is-ready" : "is-pending"}>{readiness?.worker.configured ? "Configured" : "Needs setup"}</b></div>
+          <div><span>Voice calls</span><b className={readiness?.voice.configured ? "is-ready" : "is-pending"}>{readiness?.voice.enabled ? (readiness.voice.configured ? "Configured" : "Missing config") : "Disabled"}</b></div>
         </div>
         {readiness?.eventPipeline.enabled && readiness.eventPipeline.missing.length > 0 && <p>Missing: {readiness.eventPipeline.missing.join(", ")}</p>}
         {!readiness?.eventPipeline.enabled && <p>Keep the event pipeline disabled until the Supabase migration is applied and the signed webhook flow is tested.</p>}
