@@ -88,5 +88,17 @@ Validation:
 - GitHub commits verified.
 - Build/lint/API runtime tests were not run. The database migration remains unapplied, so these endpoints are not runtime-ready until migration application.
 
+STEP 6 — ADMIN UNIFIED INBOX UI
+Status: IMPLEMENTED IN REPOSITORY; DATA POPULATION PENDING
+- Added /admin/ai-automation page with integration readiness, channel/status filters, conversation list, message history, AI pause/resume, status changes, and admin self-assignment.
+- UI uses the admin-protected APIs and supports responsive mobile layout.
+- Existing /admin middleware protects the page route.
+- Updated project skill.
+
+Validation:
+- Reviewed API paths and response field usage against the Step 5 routes.
+- GitHub file commit verified.
+- Build/browser testing not run. Normalized inbox remains empty until migration is applied and adapters persist conversations/messages.
+
 NEXT STEP
-STEP 6 — Build the admin unified inbox UI using the protected APIs.
+STEP 7 — Persist Messenger conversations/messages into normalized inbox tables and add provider delivery-state handling.
