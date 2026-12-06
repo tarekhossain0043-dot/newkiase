@@ -18,6 +18,7 @@ type Conversation = {
   last_message_at: string | null;
   updated_at: string;
 };
+type CallLog = { id: string; order_id: string | null; customer_phone: string; channel: string; provider: string; call_status: string; outcome: string | null; attempt_number: number; created_at: string; };
 type Message = {
   id: string;
   direction: string;
@@ -51,6 +52,7 @@ const dateLabel = (value: string | null) => value
 export default function AiAutomationInboxPage() {
   const [rows, setRows] = useState<Conversation[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [calls, setCalls] = useState<CallLog[]>([]);
   const [selected, setSelected] = useState<string>("");
   const [channel, setChannel] = useState("all");
   const [status, setStatus] = useState("all");
@@ -67,16 +69,19 @@ export default function AiAutomationInboxPage() {
       const params = new URLSearchParams({ limit: "60" });
       if (channel !== "all") params.set("channel", channel);
       if (status !== "all") params.set("status", status);
-      const [listResponse, statusResponse] = await Promise.all([
+      const [listResponse, statusResponse, callsResponse] = await Promise.all([
         fetch("/api/admin/ai-automation/conversations?" + params.toString(), { cache: "no-store" }),
         fetch("/api/admin/ai-automation/status", { cache: "no-store" }),
+        fetch("/api/admin/ai-automation/calls?limit=30", { cache: "no-store" }),
       ]);
-      const [listData, statusData] = await Promise.all([listResponse.json(), statusResponse.json()]);
+      const [listData, statusData, callsData] = await Promise.all([listResponse.json(), statusResponse.json(), callsResponse.json()]);
       if (!listResponse.ok) throw new Error(listData.error || "Could not load inbox.");
       if (!statusResponse.ok) throw new Error(statusData.error || "Could not load automation status.");
+      if (!callsResponse.ok) throw new Error(callsData.error || "Could not load call queue.");
       const nextRows = Array.isArray(listData.conversations) ? listData.conversations : [];
       setRows(nextRows);
       setReadiness(statusData.status || null);
+      setCalls(Array.isArray(callsData.calls) ? callsData.calls : []);
       setSelected((current) => nextRows.some((row: Conversation) => row.id === current) ? current : nextRows[0]?.id || "");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load inbox.");
@@ -123,6 +128,22 @@ export default function AiAutomationInboxPage() {
       setError(err instanceof Error ? err.message : "Could not update conversation.");
     } finally {
       setSaving(false);
+    }
+  }
+
+
+  async function cancelCall(callId: string) {
+    try {
+      const response = await fetch("/api/admin/ai-automation/calls", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ call_id: callId, action: "cancel" }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not cancel call.");
+      setCalls((previous) => previous.map((call) => call.id === callId ? { ...call, call_status: "cancelled", outcome: "needs_human" } : call));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not cancel call.");
     }
   }
 
@@ -196,7 +217,17 @@ export default function AiAutomationInboxPage() {
           </>}
         </section>
       </section>
+
+      <section className="nexora-ai-call-queue">
+        <div className="nexora-ai-list-heading"><div><h2>Order verification calls</h2><span>{calls.length} recent call tasks · no recordings</span></div><span className="nexora-ai-eyebrow">CALL QUEUE</span></div>
+        {calls.length === 0 ? <p className="nexora-ai-empty">No verification calls have been queued. Customers must explicitly opt in at checkout before a call task is created.</p> :
+          <div className="nexora-ai-call-table-wrap"><table className="nexora-ai-call-table"><thead><tr><th>Order</th><th>Customer phone</th><th>Channel / Provider</th><th>Status</th><th>Attempt</th><th>Created</th><th>Action</th></tr></thead><tbody>
+            {calls.map((call) => <tr key={call.id}><td>{call.order_id ? call.order_id.slice(0, 8) : "—"}</td><td>{call.customer_phone}</td><td>{call.channel} · {call.provider}</td><td><b>{call.call_status.replaceAll("_", " ")}</b>{call.outcome ? <small>{call.outcome.replaceAll("_", " ")}</small> : null}</td><td>{call.attempt_number}/3</td><td>{dateLabel(call.created_at)}</td><td>{call.call_status === "queued" ? <button className="nexora-ai-cancel" onClick={() => void cancelCall(call.id)}>Cancel</button> : "—"}</td></tr>)}
+          </tbody></table></div>
+        }
+      </section>
       <style jsx>{`
+        .nexora-ai-call-queue{max-width:1440px;margin:18px auto 0;background:#fff;border:1px solid #e5e6e0;border-radius:13px;overflow:hidden}.nexora-ai-call-table-wrap{overflow:auto}.nexora-ai-call-table{width:100%;border-collapse:collapse;white-space:nowrap}.nexora-ai-call-table th,.nexora-ai-call-table td{padding:11px 14px;border-top:1px solid #eee;text-align:left;font-size:11px}.nexora-ai-call-table th{color:#77796f;font-weight:600;background:#fafaf8}.nexora-ai-call-table td small{display:block;color:#888;margin-top:3px}.nexora-ai-cancel{border:1px solid #e5c9c3;background:#fff7f5;color:#9c4539;border-radius:6px;padding:6px 9px;font-size:10px;cursor:pointer}
         .nexora-ai-inbox{min-height:100vh;background:#f5f5f2;color:#20211e;padding:28px; font-family:inherit}
         .nexora-ai-topbar{max-width:1440px;margin:0 auto 22px;display:flex;align-items:center;gap:22px}
         .nexora-ai-back{display:inline-flex;align-items:center;gap:8px;color:#565950;text-decoration:none;font-size:13px;white-space:nowrap}
