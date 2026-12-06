@@ -48,8 +48,8 @@
 
 ### Phase 3 — Voice channel adapters
 - [x] Add consent-gated Twilio PSTN outbound verification adapter with status callbacks and Bangladesh call-window guard (account geo permissions, verified caller ID, billing, and live tests remain pending).
-- [ ] WhatsApp Business Calling API, subject to account eligibility, permissions, and regional availability.
-- [ ] Messenger API Calling, subject to Meta app/account eligibility and calling permissions.
+- [ ] WhatsApp Business Calling API (permission/eligibility model scaffolded; request template, call signaling, and account validation pending).
+- [ ] Messenger API Calling (signed permission-reply ingestion scaffolded; Page call settings validation and call signaling pending).
 - [ ] Real-time speech pipeline: Bangla/English ASR, turn-taking, TTS, interruption handling, call status webhooks, and human transfer.
 - [ ] Disclose AI identity and obtain/record required consent before recording or transcription.
 
