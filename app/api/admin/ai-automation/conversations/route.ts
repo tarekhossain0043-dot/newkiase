@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/supabase/admin";
+import { getAdminApiUser } from "@/lib/supabase/admin-api";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,8 @@ const allowedChannels = [
 
 export async function GET(request: Request) {
   try {
-    await requireAdmin();
+    const admin = await getAdminApiUser();
+    if (!admin) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
     const url = new URL(request.url);
     const channel = url.searchParams.get("channel");
     const status = url.searchParams.get("status");
