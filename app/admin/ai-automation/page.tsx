@@ -31,6 +31,7 @@ type Message = {
 type Readiness = {
   eventPipeline: { enabled: boolean; configured: boolean; missing: string[] };
   messenger: { configured: boolean; missing: string[] };
+  metaComments: { enabled: boolean; configured: boolean; missing: string[] };
 };
 
 const channelLabels: Record<string, string> = {
@@ -133,6 +134,7 @@ export default function AiAutomationInboxPage() {
         <div className="nexora-ai-readiness-grid">
           <div><span>Messenger credentials</span><b className={readiness?.messenger.configured ? "is-ready" : "is-pending"}>{readiness?.messenger.configured ? "Configured" : "Needs setup"}</b></div>
           <div><span>Shared event pipeline</span><b className={readiness?.eventPipeline.configured ? "is-ready" : "is-pending"}>{readiness?.eventPipeline.enabled ? (readiness.eventPipeline.configured ? "Enabled" : "Missing config") : "Disabled"}</b></div>
+          <div><span>Meta comments</span><b className={readiness?.metaComments.configured ? "is-ready" : "is-pending"}>{readiness?.metaComments.enabled ? (readiness.metaComments.configured ? "Enabled" : "Missing config") : "Disabled"}</b></div>
         </div>
         {readiness?.eventPipeline.enabled && readiness.eventPipeline.missing.length > 0 && <p>Missing: {readiness.eventPipeline.missing.join(", ")}</p>}
         {!readiness?.eventPipeline.enabled && <p>Keep the event pipeline disabled until the Supabase migration is applied and the signed webhook flow is tested.</p>}
