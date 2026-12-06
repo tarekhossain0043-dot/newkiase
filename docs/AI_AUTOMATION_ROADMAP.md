@@ -63,6 +63,7 @@
 
 ### Phase 5 — Hardening and release
 - [ ] Unit/integration tests for signatures, replay/idempotency, retries, permissions, handoff, and order state transitions.
+- [x] GitHub Actions dependency install, ESLint, TypeScript, and Next.js production build (passed on feature branch; dedicated automated test suite remains pending).
 - [ ] Rate-limit handling, monitoring, alerting, retention controls, and operational runbooks.
 - [ ] End-to-end tests in provider sandbox/test accounts.
 - [ ] Production rollout only after credentials, business verification, app review, subscriptions, and legal/policy checks are complete.
