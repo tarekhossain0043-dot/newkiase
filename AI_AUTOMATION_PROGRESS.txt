@@ -100,5 +100,20 @@ Validation:
 - GitHub file commit verified.
 - Build/browser testing not run. Normalized inbox remains empty until migration is applied and adapters persist conversations/messages.
 
+STEP 7 — NORMALIZED MESSENGER CONVERSATION AND MESSAGE PERSISTENCE
+Status: IMPLEMENTED IN REPOSITORY; FEATURE-FLAGGED; RUNTIME VERIFICATION PENDING
+- Messenger webhook now upserts normalized facebook_messenger conversations and records inbound customer messages.
+- Human Business Suite echo messages are recorded as admin outbound messages and continue to activate human takeover.
+- AI replies are recorded as outbound messages after Meta confirms successful send; delivery status is recorded as sent.
+- Provider message IDs are used for message deduplication; conversation upsert does not overwrite admin-controlled AI pause/status fields.
+- Duplicate events in received/retry states can be claimed; processed/ignored/processing/failed events are not reprocessed.
+- Successful provider sends are marked processed before non-critical message-history bookkeeping to reduce duplicate reply risk.
+- Updated project skill.
+
+Validation:
+- Reviewed conversation/message writes against migration columns and unique provider message ID index.
+- Reviewed retry paths to avoid re-sending after confirmed provider success.
+- Build/lint/Meta sandbox tests and live Supabase checks were not run. Feature flag remains off until migration and sandbox validation.
+
 NEXT STEP
-STEP 7 — Persist Messenger conversations/messages into normalized inbox tables and add provider delivery-state handling.
+STEP 8 — Add a secure Facebook/Instagram comment webhook adapter using the verified Meta webhook pipeline; keep outbound replies disabled until permissions and policy windows are verified.
