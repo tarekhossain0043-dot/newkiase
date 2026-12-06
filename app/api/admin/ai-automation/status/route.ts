@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/supabase/admin";
+import { getAdminApiUser } from "@/lib/supabase/admin-api";
 import { getAiAutomationEnvironmentStatus } from "@/lib/ai-automation/config";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    await requireAdmin();
+    const admin = await getAdminApiUser();
+    if (!admin) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
     const status = getAiAutomationEnvironmentStatus();
     return NextResponse.json(
       { status },
