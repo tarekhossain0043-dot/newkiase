@@ -71,6 +71,9 @@ async function recordOutboundMessage(args: {
 }
 
 export async function sendWhatsAppCustomerReply(conversationId: string, text: string) {
+  if (process.env.AI_AUTOMATION_WHATSAPP_ENABLED !== "true") {
+    throw new Error("WhatsApp AI automation is disabled.");
+  }
   const message = text.trim();
   if (!message || message.length > 4000) throw new Error("WhatsApp reply must contain 1–4000 characters.");
   const conversation = await getReplyEligibleConversation(conversationId, "whatsapp");
@@ -99,6 +102,9 @@ export async function sendWhatsAppCustomerReply(conversationId: string, text: st
 }
 
 export async function sendInstagramCustomerReply(conversationId: string, text: string) {
+  if (process.env.AI_AUTOMATION_INSTAGRAM_DM_ENABLED !== "true") {
+    throw new Error("Instagram DM AI automation is disabled.");
+  }
   const message = text.trim();
   if (!message || message.length > 1000) throw new Error("Instagram reply must contain 1–1000 characters.");
   const conversation = await getReplyEligibleConversation(conversationId, "instagram_dm");
