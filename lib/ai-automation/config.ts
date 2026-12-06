@@ -39,6 +39,16 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  messengerCalling: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
+  whatsappCalling: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -115,6 +125,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "NEXT_PUBLIC_SITE_URL",
   ]);
 
+  const messengerCallingEnabled = process.env.AI_AUTOMATION_MESSENGER_CALLING_ENABLED === "true";
+  const messengerCallingMissing = missingVariables(["META_APP_SECRET", "META_PAGE_ACCESS_TOKEN", "META_VERIFY_TOKEN"]);
+  const whatsappCallingEnabled = process.env.AI_AUTOMATION_WHATSAPP_CALLING_ENABLED === "true";
+  const whatsappCallingMissing = missingVariables(["META_APP_SECRET", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN"]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -153,6 +168,16 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       enabled: voiceEnabled,
       configured: voiceEnabled && voiceMissing.length === 0,
       missing: voiceEnabled ? voiceMissing : [],
+    },
+    messengerCalling: {
+      enabled: messengerCallingEnabled,
+      configured: messengerCallingEnabled && messengerCallingMissing.length === 0,
+      missing: messengerCallingEnabled ? messengerCallingMissing : [],
+    },
+    whatsappCalling: {
+      enabled: whatsappCallingEnabled,
+      configured: whatsappCallingEnabled && whatsappCallingMissing.length === 0,
+      missing: whatsappCallingEnabled ? whatsappCallingMissing : [],
     },
   };
 }
