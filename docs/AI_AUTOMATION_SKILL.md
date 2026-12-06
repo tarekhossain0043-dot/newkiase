@@ -55,3 +55,14 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Keep webhook ingress short. Do not run LLM generation, send messages, or place calls inside the ingress persistence function.
 - The event service depends on migration `202612060001_ai_automation_foundation.sql`; it is not production-ready until that migration is applied and exercised against Supabase.
 - Store only the minimum provider payload required for replay/debugging; redact secrets and unnecessary personal data in provider adapters before ingestion.
+
+
+## Messenger webhook integration rules
+- Keep Meta HMAC verification ahead of all parsing and persistence.
+- The normalized Messenger event pipeline is gated by `AI_AUTOMATION_EVENT_PIPELINE_ENABLED=true`; leave it disabled until the database migration is applied and verified.
+- Use Meta's `message.mid` as the provider event ID. If it is missing while the pipeline is enabled, fail closed and do not send an AI reply; do not invent a timestamp-based idempotency key.
+- Human Business Suite echoes must pause AI ownership regardless of the pipeline feature flag.
+- Store a minimized event payload, not the entire raw webhook body or access tokens.
+- Mark non-actionable echoes and human-owned conversations as ignored; mark successful AI responses processed; mark transient AI/Graph API failures retryable.
+- A webhook retry must encounter the existing provider/event key and must not send a second AI response.
+- Verify the pipeline in a Meta test page before enabling it for live traffic. The legacy path remains the default while the feature flag is unset.
