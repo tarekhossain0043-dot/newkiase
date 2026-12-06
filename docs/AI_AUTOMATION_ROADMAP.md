@@ -41,7 +41,7 @@
 
 ### Phase 2 — Social and messaging channels
 - [x] Facebook Page and Instagram comment ingestion into normalized inbox (public/private automated replies remain disabled pending app permissions and policy review).
-- [ ] Instagram Professional account comments and Direct messages.
+- [x] Instagram comment and Direct Message inbound webhook ingestion (outbound messaging remains pending account, permissions, and messaging-window validation).
 - [x] WhatsApp Business inbound message and delivery-status webhook ingestion (outbound messages/templates pending account, policy, and consent verification).
 - [ ] LinkedIn Page/community integration only for capabilities available to the approved LinkedIn app and granted organization permissions.
 - [ ] Add provider-specific setup guides and webhook test fixtures.
