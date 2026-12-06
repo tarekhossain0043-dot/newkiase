@@ -133,3 +133,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Only public-post social action notifications are delivered by this API. Do not assume LinkedIn supports general personal DMs or all comments.
 - Keep the webhook disabled until app use-case approval, webhook registration/validation, member subscription, organization role, token, and sandbox delivery are verified.
 - Do not auto-reply to comments in the notification webhook. Retrieve details through approved APIs and add a separate policy-checked outbound action later.
+
+
+## Outbound customer-support reply rules
+- Keep outbound channel senders in `lib/ai-automation/outbound.ts`; do not send messages from webhook ingress.
+- Before sending, load the conversation server-side and require the expected channel, AI enabled, non-closed status, customer identity, and a fresh customer message within the 24-hour service window.
+- Require the channel's server-side access token and account/phone-number ID. Require an explicitly configured supported Meta Graph API version; do not silently guess a version.
+- Never use these customer-support senders for marketing or unsolicited outbound contact. Template sends, opt-outs, and promotional messaging require separate reviewed workflows.
+- After provider acceptance, record the outbound message. If history persistence fails after provider acceptance, log for reconciliation and do not retry the provider send automatically.
+- Keep comment replies separate from DM senders; public/private comment reply permissions and platform policies require separate moderation and authorization checks.
