@@ -90,3 +90,11 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Provide channel/status filters, a conversation list, message history, and explicit AI pause/resume and assignment controls.
 - Clearly show that an empty normalized inbox may mean the migration/adapters are not active; do not imply external channels are connected just because the UI exists.
 - Keep mobile layout usable by stacking the conversation list and thread on narrow screens.
+
+
+## Normalized Messenger history rules
+- Once the shared event pipeline is enabled, upsert a normalized conversation using `(channel, external_conversation_id)` without overwriting admin-controlled `ai_enabled` or closed/pending status.
+- Persist inbound customer messages and human Business Suite echoes with the provider's stable message ID; treat a duplicate provider message ID as already recorded.
+- Persist AI outbound messages only after the provider confirms a successful send. Mark the event processed immediately after successful send before non-critical history bookkeeping, so a logging failure cannot cause a duplicate customer reply on webhook retry.
+- If a provider send fails before success is confirmed, mark the event retryable. Never automatically retry after a successful send whose subsequent audit/history bookkeeping failed; surface that case for reconciliation.
+- Replayed events already in processing/processed/ignored/failed states must not trigger another customer-visible action. Retryable/received records may be claimed again.
