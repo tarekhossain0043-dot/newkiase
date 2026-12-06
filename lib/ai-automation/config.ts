@@ -1,0 +1,46 @@
+import "server-only";
+
+export interface AiAutomationEnvironmentStatus {
+  eventPipeline: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
+  messenger: {
+    configured: boolean;
+    missing: string[];
+  };
+}
+
+function missingVariables(names: string[]): string[] {
+  return names.filter((name) => !process.env[name]?.trim());
+}
+
+/** Returns booleans and missing variable names only; never returns secret values. */
+export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatus {
+  const eventPipelineEnabled = process.env.AI_AUTOMATION_EVENT_PIPELINE_ENABLED === "true";
+  const eventPipelineMissing = missingVariables([
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+  const messengerMissing = missingVariables([
+    "META_APP_SECRET",
+    "META_PAGE_ACCESS_TOKEN",
+    "META_VERIFY_TOKEN",
+    "OPENAI_API_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
+  return {
+    eventPipeline: {
+      enabled: eventPipelineEnabled,
+      configured: eventPipelineEnabled && eventPipelineMissing.length === 0,
+      missing: eventPipelineEnabled ? eventPipelineMissing : [],
+    },
+    messenger: {
+      configured: messengerMissing.length === 0,
+      missing: messengerMissing,
+    },
+  };
+}
