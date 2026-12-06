@@ -60,6 +60,51 @@ function safeEventPayload(event: any) {
   };
 }
 
+function providerTimestamp(event: any): string {
+  const value = Number(event.timestamp);
+  return Number.isFinite(value) && value > 0 ? new Date(value).toISOString() : new Date().toISOString();
+}
+
+async function persistNormalizedMessengerMessage(args: {
+  conversationExternalId: string;
+  providerMessageId: string | null;
+  direction: "inbound" | "outbound";
+  senderType: "customer" | "admin" | "ai";
+  content: string | null;
+  contentType: "text" | "other";
+  deliveryStatus: "received" | "sent";
+  timestamp: string;
+}) {
+  const db = createSupabaseServiceClient();
+  const { data: conversation, error: conversationError } = await db
+    .from("ai_automation_conversations")
+    .upsert({
+      channel: "facebook_messenger",
+      external_conversation_id: args.conversationExternalId,
+      external_customer_id: args.conversationExternalId,
+      last_message_at: args.timestamp,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "channel,external_conversation_id" })
+    .select("id")
+    .single();
+  if (conversationError || !conversation) throw conversationError || new Error("Could not save Messenger conversation.");
+
+  const { error: messageError } = await db.from("ai_automation_messages").insert({
+    conversation_id: conversation.id,
+    provider_message_id: args.providerMessageId,
+    direction: args.direction,
+    sender_type: args.senderType,
+    content: args.content,
+    content_type: args.contentType,
+    delivery_status: args.deliveryStatus,
+    language: "unknown",
+    provider_timestamp: args.timestamp,
+  });
+  // A duplicate provider message ID is already safely represented in history.
+  if (messageError && messageError.code !== "23505") throw messageError;
+  return conversation.id as string;
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const mode = url.searchParams.get("hub.mode");
@@ -137,7 +182,10 @@ export async function POST(request: Request) {
             signatureVerified: true,
             payload: safeEventPayload(event),
           });
-          if (stored.duplicate) continue;
+          if (
+            stored.duplicate &&
+            !["received", "retry"].includes(stored.event.processing_status)
+          ) continue;
 
           const claimed = await claimAutomationEvent(stored.event.id);
           if (!claimed) continue;
@@ -150,10 +198,26 @@ export async function POST(request: Request) {
       }
 
       if (isEcho) {
-        if (claimedEventId) {
-          try { await completeAutomationEvent(claimedEventId, "ignored"); }
-          catch (error) {
-            console.error("Could not complete Messenger echo event:", error);
+        if (eventPipelineEnabled && claimedEventId) {
+          try {
+            const customerId = event.recipient?.id;
+            if (customerId && typeof messageText === "string") {
+              await persistNormalizedMessengerMessage({
+                conversationExternalId: String(customerId),
+                providerMessageId: String(messageId),
+                direction: "outbound",
+                senderType: "admin",
+                content: messageText.slice(0, 1200),
+                contentType: "text",
+                deliveryStatus: "sent",
+                timestamp: providerTimestamp(event),
+              });
+            }
+            await completeAutomationEvent(claimedEventId, "ignored");
+          } catch (error) {
+            console.error("Could not persist Messenger human reply:", error);
+            try { await failAutomationEvent(claimedEventId, error instanceof Error ? error.message : "Human reply persistence failed.", { retryable: true }); }
+            catch (statusError) { console.error("Could not mark human reply event retryable:", statusError); }
             retryNeeded = true;
           }
         }
@@ -161,6 +225,19 @@ export async function POST(request: Request) {
       }
 
       try {
+        if (eventPipelineEnabled) {
+          await persistNormalizedMessengerMessage({
+            conversationExternalId: String(senderId),
+            providerMessageId: String(messageId),
+            direction: "inbound",
+            senderType: "customer",
+            content: String(messageText).slice(0, 1200),
+            contentType: "text",
+            deliveryStatus: "received",
+            timestamp: providerTimestamp(event),
+          });
+        }
+
         const aiEnabled = await getOrCreateConversation(senderId);
         if (!aiEnabled) {
           if (claimedEventId) await completeAutomationEvent(claimedEventId, "ignored");
@@ -193,6 +270,26 @@ export async function POST(request: Request) {
         if (!sent.ok) {
           const providerError = await sent.text();
           throw new Error(`Messenger Send API failed with status ${sent.status}: ${providerError.slice(0, 500)}`);
+        }
+
+        if (eventPipelineEnabled) {
+          let providerMessageId: string | null = null;
+          try {
+            const sendResult = await sent.clone().json();
+            providerMessageId = typeof sendResult.message_id === "string" ? sendResult.message_id : null;
+          } catch {
+            // Some provider responses may omit a parseable message identifier.
+          }
+          await persistNormalizedMessengerMessage({
+            conversationExternalId: String(senderId),
+            providerMessageId,
+            direction: "outbound",
+            senderType: "ai",
+            content: String(answer.reply).slice(0, 1900),
+            contentType: "text",
+            deliveryStatus: "sent",
+            timestamp: new Date().toISOString(),
+          });
         }
 
         if (claimedEventId) await completeAutomationEvent(claimedEventId, "processed");
