@@ -173,5 +173,19 @@ Validation:
 - LinkedIn requires an approved webhook use case and the subscriber's rw_organization_admin permission; only public-post social actions generate these notifications.
 - Build/lint and live Supabase tests remain unrun.
 
+STEP 12 — GUARDED WHATSAPP AND INSTAGRAM OUTBOUND REPLY SERVICES
+Status: IMPLEMENTED IN REPOSITORY; NOT CONNECTED TO AI WORKER
+- Added lib/ai-automation/outbound.ts with WhatsApp Cloud API and Instagram DM text senders.
+- Requires an open, AI-enabled conversation, expected channel, provider customer ID, and a customer message within the 24-hour service window.
+- Requires server-only tokens/account identifiers and an explicitly configured Meta Graph API version.
+- Records successful outbound messages in normalized message history; avoids automatic resend when provider acceptance succeeded but history logging failed.
+- No webhook invokes these senders yet; no marketing/template send is implemented.
+- Updated project skill and environment example.
+
+Validation:
+- Reviewed channel checks, 24-hour window guard, credential handling, and normalized message fields.
+- GitHub commits verified.
+- Provider API version, app permissions, sandbox sends, build/lint tests, and live Supabase runtime have not been verified.
+
 NEXT STEP
-STEP 12 — Implement safe outbound messaging adapters for approved channels, with opt-out, consent, and platform messaging-window enforcement; no automatic sending until provider readiness is verified.
+STEP 13 — Add a protected background event worker to process queued inbound WhatsApp/Instagram/comment events through the existing NEXORA AI and approved reply services, with human takeover and retry safeguards.
