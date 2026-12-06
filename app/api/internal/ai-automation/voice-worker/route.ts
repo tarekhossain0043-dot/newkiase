@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { canInitiateOrderVerificationCall } from "@/lib/ai-automation/consent";
+import { isWithinLocalCallWindow, toE164Bangladesh } from "@/lib/ai-automation/validation.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,20 +15,6 @@ function authorized(request: Request) {
   const a = Buffer.from(secret);
   const b = Buffer.from(supplied);
   return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function inBangladeshCallWindow() {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Dhaka", hour: "2-digit", hourCycle: "h23",
-  }).format(new Date()));
-  return hour >= 9 && hour < 20;
-}
-
-function toE164Bangladesh(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (/^01[3-9]\d{8}$/.test(digits)) return "+88" + digits;
-  if (/^8801[3-9]\d{8}$/.test(digits)) return "+" + digits;
-  throw new Error("Customer phone must be a valid Bangladesh mobile number.");
 }
 
 async function startTwilioCall(callLog: any) {
@@ -116,7 +103,7 @@ async function run(request: Request) {
   if (process.env.AI_AUTOMATION_VOICE_ENABLED !== "true" || process.env.TELEPHONY_PROVIDER !== "twilio") {
     return NextResponse.json({ error: "Twilio voice calling is disabled or not selected." }, { status: 503 });
   }
-  if (!inBangladeshCallWindow()) {
+  if (!isWithinLocalCallWindow(new Date())) {
     return NextResponse.json({ processed: 0, skipped: 0, outsideCallWindow: true });
   }
 
