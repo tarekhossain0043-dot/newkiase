@@ -224,3 +224,18 @@ export async function failAutomationEvent(
   if (error) throw error;
   if (!data) throw new Error("Automation event was not in processing state.");
 }
+
+
+/** Release a successfully ingested inbound event to the background AI worker. */
+export async function queueAutomationEventForWorker(eventId: string): Promise<void> {
+  const db = createSupabaseServiceClient();
+  const { data, error } = await db
+    .from("ai_automation_events")
+    .update({ processing_status: "retry", last_error: null })
+    .eq("id", eventId)
+    .eq("processing_status", "processing")
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("Automation event was not in processing state.");
+}
