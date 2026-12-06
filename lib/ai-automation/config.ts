@@ -124,9 +124,10 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "TWILIO_CALLER_ID",
     "NEXT_PUBLIC_SITE_URL",
   ]);
+  if (process.env.TELEPHONY_PROVIDER !== "twilio") voiceMissing.push("TELEPHONY_PROVIDER=twilio");
 
   const messengerCallingEnabled = process.env.AI_AUTOMATION_MESSENGER_CALLING_ENABLED === "true";
-  const messengerCallingMissing = missingVariables(["META_APP_SECRET", "META_PAGE_ACCESS_TOKEN", "META_VERIFY_TOKEN"]);
+  const messengerCallingMissing = missingVariables(["META_APP_SECRET", "META_PAGE_ACCESS_TOKEN", "META_VERIFY_TOKEN", "META_PAGE_ID"]);
   const whatsappCallingEnabled = process.env.AI_AUTOMATION_WHATSAPP_CALLING_ENABLED === "true";
   const whatsappCallingMissing = missingVariables(["META_APP_SECRET", "WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN"]);
 
