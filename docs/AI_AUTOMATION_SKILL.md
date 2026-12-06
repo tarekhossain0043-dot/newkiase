@@ -188,3 +188,10 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - WhatsApp Calling must remain blocked until the business sender is enabled for Calling and the recipient's explicit Meta call permission is received and current.
 - Messenger Calling must remain blocked until Page calling settings and the recipient's Messenger call permission are verified.
 - Do not initiate Meta in-app calls based only on the checkout call checkbox or the PSTN call consent record.
+
+
+## CI and release gate
+- Keep a branch CI workflow that runs dependency installation, ESLint, TypeScript, and a production Next.js build.
+- The legacy repository currently contains many `any` annotations and root anchors; until those are refactored, keep the corresponding ESLint rules as warnings rather than claiming a clean strict-lint baseline.
+- A passing build/typecheck does not replace unit/integration tests, Supabase migration application, provider sandbox tests, or live webhook/call validation.
+- Record the exact tested commit SHA in the progress log. Re-run CI after the final code change before calling the branch merge-ready.
