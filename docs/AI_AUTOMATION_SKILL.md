@@ -161,3 +161,14 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Queue a call task only after an explicit call-consent grant; enforce attempt limits and a Bangladesh-local contact window in the actual call worker.
 - No provider call is made by the queue service. Do not initiate calls until a provider is selected, Bangladesh outbound calling and caller ID are verified, required notices/consents are captured, and an approved voice adapter is implemented.
 - Recording and transcription remain disabled unless their separate purpose-specific consent is granted.
+
+
+## Twilio PSTN adapter rules
+- Twilio outbound call creation must use E.164 destination numbers and a Twilio number or verified outgoing caller ID.
+- Before each call, re-check the latest order-verification consent and require the consent ID to match the queued task.
+- Enforce the Asia/Dhaka calling window (09:00–20:00) and a maximum of three attempts per order.
+- Lock a queued call task before calling the provider so a worker crash cannot automatically place a duplicate call.
+- Validate Twilio webhook signatures for TwiML and status callbacks; never trust CallSid or query parameters without a valid signature.
+- Announce that the caller is an automated NEXORA AI assistant. Do not record calls or persist speech transcripts without their separate purpose-specific consent.
+- The current PSTN flow is a bilingual keypad-based verification IVR, not a free-form conversational voice agent. Do not describe it as full-duplex speech AI; that requires a separately tested Bangla/English STT/TTS streaming pipeline.
+- Twilio Bangladesh outbound calling, account geo permissions, verified caller ID, and billing must be confirmed in the user's Twilio account before enabling the voice feature flag.
