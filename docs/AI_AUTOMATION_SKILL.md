@@ -151,3 +151,13 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Before generation/sending, confirm the normalized conversation exists, AI is enabled, status is not closed, and the message is within the channel's allowed response window.
 - Keep the batch size bounded; failures become retryable. If a provider has accepted a reply, do not retry the send automatically if later bookkeeping fails.
 - This worker is not scheduled automatically by the repository. Configure a trusted scheduler/cron after deployment and protect it with the worker secret.
+
+
+## Consent and order-verification call rules
+- Capture order-verification call consent as an optional, explicit checkout choice; store it as purpose `order_verification_call` with the consent text version, source, timestamp, phone, and order ID evidence.
+- A customer-support or checkout consent must not imply permission for call recording, transcription, or marketing.
+- Check the latest consent record before every call. A later denied/withdrawn record overrides an earlier grant.
+- Honor clear WhatsApp opt-out keywords by recording withdrawal for order-verification calls, recording, transcription, and marketing, and pausing AI replies for that conversation.
+- Queue a call task only after an explicit call-consent grant; enforce attempt limits and a Bangladesh-local contact window in the actual call worker.
+- No provider call is made by the queue service. Do not initiate calls until a provider is selected, Bangladesh outbound calling and caller ID are verified, required notices/consents are captured, and an approved voice adapter is implemented.
+- Recording and transcription remain disabled unless their separate purpose-specific consent is granted.
