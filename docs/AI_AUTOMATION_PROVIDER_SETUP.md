@@ -27,7 +27,7 @@ Configure the Meta app, business/Page assets, app review, webhook subscriptions,
 
 | Callback | Purpose | Feature flag |
 |---|---|---|
-| `/api/webhooks/messenger` | Existing Facebook Page Messenger messages and human echoes | Existing Messenger configuration; normalized pipeline additionally requires `AI_AUTOMATION_EVENT_PIPELINE_ENABLED=true` |
+| `/api/webhooks/messenger` | Signed Facebook Page Messenger webhook; human echoes still pause AI | `AI_AUTOMATION_MESSENGER_ENABLED=true` is required for AI replies; normalized persistence separately requires `AI_AUTOMATION_EVENT_PIPELINE_ENABLED=true` |
 | `/api/webhooks/meta-comments` | Facebook Page and Instagram comment-created notifications | `AI_AUTOMATION_META_COMMENTS_ENABLED=true` |
 | `/api/webhooks/instagram` | Instagram Direct inbound messages | `AI_AUTOMATION_INSTAGRAM_DM_ENABLED=true` |
 | `/api/webhooks/meta-calls` | Messenger call-permission reply notifications | `AI_AUTOMATION_MESSENGER_CALLING_ENABLED=true` |
@@ -88,7 +88,25 @@ The code currently includes consent-purpose scaffolding and Messenger call-permi
 
 Do not enable either until the relevant business account, app permissions, recipient permission flow, calling settings, regional eligibility, and end-to-end call signaling have been separately implemented and verified.
 
-## 9. Validation and rollout
+## 9. Feature-flag safety matrix
+
+All flags below must be explicitly set to `true` to activate the corresponding feature. Missing values, empty values, and every value other than the exact string `true` are treated as disabled.
+
+| Feature | Server-side flag |
+|---|---|
+| Facebook Page Messenger AI replies | `AI_AUTOMATION_MESSENGER_ENABLED` |
+| Normalized event pipeline (including Messenger history) | `AI_AUTOMATION_EVENT_PIPELINE_ENABLED` |
+| Facebook/Instagram comment ingestion | `AI_AUTOMATION_META_COMMENTS_ENABLED` |
+| WhatsApp inbound + AI replies | `AI_AUTOMATION_WHATSAPP_ENABLED` |
+| Instagram Direct inbound + AI replies | `AI_AUTOMATION_INSTAGRAM_DM_ENABLED` |
+| LinkedIn organization comment ingestion | `AI_AUTOMATION_LINKEDIN_ENABLED` |
+| Twilio PSTN order-verification calls | `AI_AUTOMATION_VOICE_ENABLED` |
+| Messenger Calling scaffolding | `AI_AUTOMATION_MESSENGER_CALLING_ENABLED` (keep disabled; initiation is not implemented) |
+| WhatsApp Calling scaffolding | `AI_AUTOMATION_WHATSAPP_CALLING_ENABLED` (keep disabled; permission request/signaling is not implemented) |
+
+Turning a flag off stops new channel processing and outbound sends. The worker also checks flags at processing time so previously queued messages cannot be sent while the channel is disabled. Keep the flags off until the database migration, provider credentials/approval, webhook validation, scheduler, consent and sandbox tests are complete.
+
+## 10. Validation and rollout
 
 The GitHub Actions workflow `.github/workflows/ai-automation-validation.yml` runs dependency installation, Node unit tests, ESLint, TypeScript, and a production build. Four focused validation tests currently pass. ESLint's legacy `any` and root-anchor rules are warnings because the existing storefront has a large pre-existing baseline; the CI run still must complete without errors.
 

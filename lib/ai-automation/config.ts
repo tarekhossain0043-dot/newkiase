@@ -7,6 +7,7 @@ export interface AiAutomationEnvironmentStatus {
     missing: string[];
   };
   messenger: {
+    enabled: boolean;
     configured: boolean;
     missing: string[];
   };
@@ -62,6 +63,7 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "NEXT_PUBLIC_SUPABASE_URL",
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
+  const messengerEnabled = process.env.AI_AUTOMATION_MESSENGER_ENABLED === "true";
   const messengerMissing = missingVariables([
     "META_APP_SECRET",
     "META_PAGE_ACCESS_TOKEN",
@@ -138,8 +140,9 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       missing: eventPipelineEnabled ? eventPipelineMissing : [],
     },
     messenger: {
-      configured: messengerMissing.length === 0,
-      missing: messengerMissing,
+      enabled: messengerEnabled,
+      configured: messengerEnabled && messengerMissing.length === 0,
+      missing: messengerEnabled ? messengerMissing : [],
     },
     metaComments: {
       enabled: metaCommentsEnabled,

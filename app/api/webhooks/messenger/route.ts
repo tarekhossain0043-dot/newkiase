@@ -120,6 +120,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const appSecret = process.env.META_APP_SECRET;
   const pageToken = process.env.META_PAGE_ACCESS_TOKEN;
+  const messengerEnabled = process.env.AI_AUTOMATION_MESSENGER_ENABLED === "true";
   const eventPipelineEnabled = process.env.AI_AUTOMATION_EVENT_PIPELINE_ENABLED === "true";
   if (!appSecret || !pageToken || !process.env.OPENAI_API_KEY ||
       !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -162,6 +163,9 @@ export async function POST(request: Request) {
       }
 
       if (!senderId || (!isEcho && typeof messageText !== "string")) continue;
+      // Keep signed webhook verification and human takeover active, but never
+      // generate or send AI replies unless the Messenger channel is explicitly enabled.
+      if (!isEcho && !messengerEnabled) continue;
 
       let claimedEventId: string | null = null;
       if (eventPipelineEnabled) {

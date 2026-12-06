@@ -48,6 +48,15 @@ async function runWorker(request: Request) {
   let failed = 0;
 
   for (const candidate of pending || []) {
+    const channelEnabled = candidate.provider === "whatsapp"
+      ? process.env.AI_AUTOMATION_WHATSAPP_ENABLED === "true"
+      : candidate.provider === "meta_instagram"
+        ? process.env.AI_AUTOMATION_INSTAGRAM_DM_ENABLED === "true"
+        : false;
+    // Leave queued events untouched while a channel is disabled. This prevents
+    // stale queue items from becoming customer-visible after a flag is turned off.
+    if (!channelEnabled) { skipped += 1; continue; }
+
     let claimedId: string | null = null;
     let providerSendSucceeded = false;
     try {
