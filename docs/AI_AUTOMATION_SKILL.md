@@ -195,3 +195,9 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - The legacy repository currently contains many `any` annotations and root anchors; until those are refactored, keep the corresponding ESLint rules as warnings rather than claiming a clean strict-lint baseline.
 - A passing build/typecheck does not replace unit/integration tests, Supabase migration application, provider sandbox tests, or live webhook/call validation.
 - Record the exact tested commit SHA in the progress log. Re-run CI after the final code change before calling the branch merge-ready.
+
+
+## Focused test requirements
+- Keep pure phone normalization, Bangladesh E.164 conversion, local call-window boundaries, and opt-out keyword matching in a dependency-free validation module so Node's built-in test runner can exercise them.
+- Run `npm test`, `npm run lint`, `npx tsc --noEmit`, and `npm run build` in branch CI.
+- Expand tests to provider signature verification, replay/idempotency, consent withdrawal, human takeover, outbound window checks, and call outcome state transitions before production activation.
