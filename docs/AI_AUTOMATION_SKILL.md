@@ -142,3 +142,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Never use these customer-support senders for marketing or unsolicited outbound contact. Template sends, opt-outs, and promotional messaging require separate reviewed workflows.
 - After provider acceptance, record the outbound message. If history persistence fails after provider acceptance, log for reconciliation and do not retry the provider send automatically.
 - Keep comment replies separate from DM senders; public/private comment reply permissions and platform policies require separate moderation and authorization checks.
+
+
+## Background AI worker rules
+- Webhook routes should authenticate, persist, queue, and acknowledge; they must not call the model or send customer replies.
+- Invoke `POST /api/internal/ai-automation/worker` from a trusted scheduler using `Authorization: Bearer <AI_AUTOMATION_WORKER_SECRET>`; never expose the secret to browser code.
+- The worker may process only claimed `message.received` and `direct_message.received` events from supported messaging channels. It must skip media-only events until transcription/vision support exists.
+- Before generation/sending, confirm the normalized conversation exists, AI is enabled, status is not closed, and the message is within the channel's allowed response window.
+- Keep the batch size bounded; failures become retryable. If a provider has accepted a reply, do not retry the send automatically if later bookkeeping fails.
+- This worker is not scheduled automatically by the repository. Configure a trusted scheduler/cron after deployment and protect it with the worker secret.
