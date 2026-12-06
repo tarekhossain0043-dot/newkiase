@@ -67,6 +67,13 @@ async function runWorker(request: Request) {
       }
 
       const payload = candidate.payload as Record<string, unknown>;
+      // Media-only events are stored for the inbox but are not sent to the text
+      // model until a dedicated media/transcription pipeline is configured.
+      if (typeof payload.text !== "string" || !payload.text.trim()) {
+        await completeAutomationEvent(claimedId, "ignored");
+        skipped += 1;
+        continue;
+      }
       const externalCustomerId = channel === "whatsapp"
         ? String(payload.from || "")
         : String(payload.sender_id || "");
