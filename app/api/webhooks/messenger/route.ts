@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import {
+  claimAutomationEvent,
+  completeAutomationEvent,
+  failAutomationEvent,
+  ingestAutomationEvent,
+} from "@/lib/ai-automation/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,6 +48,18 @@ async function getOrCreateConversation(psid: string) {
   return current.ai_enabled !== false;
 }
 
+function safeEventPayload(event: any) {
+  return {
+    sender_id: String(event.sender?.id || "").slice(0, 128),
+    recipient_id: String(event.recipient?.id || "").slice(0, 128),
+    timestamp: Number.isFinite(Number(event.timestamp)) ? Number(event.timestamp) : null,
+    message_id: String(event.message?.mid || "").slice(0, 512),
+    message_text: typeof event.message?.text === "string" ? event.message.text.slice(0, 1200) : null,
+    is_echo: event.message?.is_echo === true,
+    has_attachments: Array.isArray(event.message?.attachments) && event.message.attachments.length > 0,
+  };
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const mode = url.searchParams.get("hub.mode");
@@ -57,6 +75,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const appSecret = process.env.META_APP_SECRET;
   const pageToken = process.env.META_PAGE_ACCESS_TOKEN;
+  const eventPipelineEnabled = process.env.AI_AUTOMATION_EVENT_PIPELINE_ENABLED === "true";
   if (!appSecret || !pageToken || !process.env.OPENAI_API_KEY ||
       !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json({ error: "Messenger integration is not configured." }, { status: 503 });
@@ -69,39 +88,85 @@ export async function POST(request: Request) {
 
   let payload: any;
   try { payload = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
-  if (payload.object !== "page") return NextResponse.json({ received: true });
+  if (payload.object !== "page" || !Array.isArray(payload.entry)) {
+    return NextResponse.json({ received: true });
+  }
 
-  for (const entry of payload.entry || []) {
-    for (const event of entry.messaging || []) {
-      // A human reply sent from Meta Business Suite arrives as an echo.
-      // Pause AI for that PSID so it never talks over the human agent.
-      if (event.message?.is_echo) {
-        const psid = event.recipient?.id;
-        if (psid) {
-          try { await setHumanTakeover(psid); }
-          catch (error) { console.error("Could not activate human takeover:", error); }
+  let retryNeeded = false;
+  for (const entry of payload.entry) {
+    if (!Array.isArray(entry.messaging)) continue;
+    for (const event of entry.messaging) {
+      const senderId = event.sender?.id;
+      const messageId = event.message?.mid;
+      const isEcho = event.message?.is_echo === true;
+      const messageText = event.message?.text;
+
+      // Human replies from Meta Business Suite must always pause AI, even if
+      // the normalized event pipeline is temporarily disabled.
+      if (isEcho) {
+        const humanPsid = event.recipient?.id;
+        if (humanPsid) {
+          try {
+            await setHumanTakeover(humanPsid);
+          } catch (error) {
+            console.error("Could not activate Messenger human takeover:", error);
+            retryNeeded = true;
+            continue;
+          }
+        }
+      }
+
+      if (!senderId || (!isEcho && typeof messageText !== "string")) continue;
+
+      let claimedEventId: string | null = null;
+      if (eventPipelineEnabled) {
+        // Meta message IDs are the stable idempotency key. Do not synthesize
+        // one from timestamps: missing IDs must fail closed rather than risk
+        // duplicate customer-visible replies.
+        if (typeof messageId !== "string" || !messageId.trim()) {
+          console.error("Messenger event has no stable message ID; skipped.");
+          retryNeeded = true;
+          continue;
+        }
+
+        try {
+          const stored = await ingestAutomationEvent({
+            provider: "meta_messenger",
+            eventId: messageId,
+            eventType: isEcho ? "message.echo" : "message.received",
+            signatureVerified: true,
+            payload: safeEventPayload(event),
+          });
+          if (stored.duplicate) continue;
+
+          const claimed = await claimAutomationEvent(stored.event.id);
+          if (!claimed) continue;
+          claimedEventId = claimed.id;
+        } catch (error) {
+          console.error("Could not persist/claim Messenger automation event:", error);
+          retryNeeded = true;
+          continue;
+        }
+      }
+
+      if (isEcho) {
+        if (claimedEventId) {
+          try { await completeAutomationEvent(claimedEventId, "ignored"); }
+          catch (error) {
+            console.error("Could not complete Messenger echo event:", error);
+            retryNeeded = true;
+          }
         }
         continue;
       }
 
-      const senderId = event.sender?.id;
-      const messageText = event.message?.text;
-      if (!senderId || !messageText) continue;
-
-      let aiEnabled = false;
       try {
-        aiEnabled = await getOrCreateConversation(senderId);
-      } catch (error) {
-        // Fail closed: never send AI if handoff state cannot be checked.
-        console.error("Could not read Messenger handoff state; AI reply skipped:", error);
-        continue;
-      }
-      if (!aiEnabled) {
-        console.info("AI is paused for human-managed conversation:", senderId);
-        continue;
-      }
+        const aiEnabled = await getOrCreateConversation(senderId);
+        if (!aiEnabled) {
+          if (claimedEventId) await completeAutomationEvent(claimedEventId, "ignored");
+          continue;
+        }
 
-      try {
         const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
         const ai = await fetch(new URL("/api/customer-support/chat", origin), {
           method: "POST",
@@ -112,8 +177,7 @@ export async function POST(request: Request) {
         });
         const answer = await ai.json();
         if (!ai.ok || typeof answer.reply !== "string") {
-          console.error("NEXORA AI reply generation failed:", ai.status, answer);
-          continue;
+          throw new Error(`NEXORA AI reply generation failed with status ${ai.status}.`);
         }
 
         const sent = await fetch("https://graph.facebook.com/v21.0/me/messages", {
@@ -126,12 +190,33 @@ export async function POST(request: Request) {
           }),
           cache: "no-store"
         });
-        if (!sent.ok) console.error("Messenger Send API failed:", sent.status, await sent.text());
-        else console.info("NEXORA AI Messenger reply sent:", senderId);
+        if (!sent.ok) {
+          const providerError = await sent.text();
+          throw new Error(`Messenger Send API failed with status ${sent.status}: ${providerError.slice(0, 500)}`);
+        }
+
+        if (claimedEventId) await completeAutomationEvent(claimedEventId, "processed");
+        console.info("NEXORA AI Messenger reply sent.");
       } catch (error) {
         console.error("Messenger event processing failed:", error);
+        if (claimedEventId) {
+          try {
+            await failAutomationEvent(
+              claimedEventId,
+              error instanceof Error ? error.message : "Unknown Messenger processing error.",
+              { retryable: true },
+            );
+          } catch (statusError) {
+            console.error("Could not mark Messenger event retryable:", statusError);
+          }
+          retryNeeded = true;
+        }
       }
     }
+  }
+
+  if (retryNeeded && eventPipelineEnabled) {
+    return NextResponse.json({ received: true, retry: true }, { status: 503 });
   }
   return NextResponse.json({ received: true });
 }
