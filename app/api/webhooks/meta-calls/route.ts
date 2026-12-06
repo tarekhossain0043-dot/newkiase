@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { recordCustomerConsent } from "@/lib/ai-automation/consent";
 import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent } from "@/lib/ai-automation/events";
 
