@@ -40,7 +40,7 @@
 - [x] Add admin inbox UI with channel filters, message history, AI pause/resume, status changes, and admin self-assignment (normalized data population pending).
 
 ### Phase 2 — Social and messaging channels
-- [ ] Facebook Page comments: ingest, moderation workflow, eligible private replies/public replies.
+- [x] Facebook Page and Instagram comment ingestion into normalized inbox (public/private automated replies remain disabled pending app permissions and policy review).
 - [ ] Instagram Professional account comments and Direct messages.
 - [ ] WhatsApp Business Platform messages and templates.
 - [ ] LinkedIn Page/community integration only for capabilities available to the approved LinkedIn app and granted organization permissions.
