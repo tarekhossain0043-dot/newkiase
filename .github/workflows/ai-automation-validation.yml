@@ -57,6 +57,8 @@ jobs:
             git commit -m "chore: sync npm lockfile"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+      - name: Unit tests
+        run: npm test
       - name: ESLint
         run: npm run lint
       - name: TypeScript
