@@ -73,3 +73,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Use `lib/ai-automation/config.ts` for readiness checks. It may return only enabled/configured booleans and missing variable names, never values.
 - Expose configuration diagnostics only behind `requireAdmin()` and disable caching.
 - The normalized event pipeline is opt-in and defaults off. Enable it only after the migration is applied and a signed Meta sandbox event is verified end to end.
+
+
+## Admin inbox API rules
+- Protect every unified inbox endpoint with the existing `requireAdmin()` server-side authorization helper.
+- Use the service-role client only after admin authorization; never expose service credentials to browser code.
+- Bound page sizes and validate channel/status filters and UUID route parameters.
+- Keep conversation status and AI ownership separate. Human takeover is represented by `ai_enabled=false`; assignment is an independent admin field.
+- Write an audit event for admin conversation state changes. Audit write failures must be logged and surfaced for operational monitoring.
+- Return only the fields required by the inbox UI and set private no-store cache headers.
