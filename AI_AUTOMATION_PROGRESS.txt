@@ -1,0 +1,166 @@
+NEXORA AI AUTOMATION — PROGRESS LOG
+=====================================
+
+Scope: NEXORA only
+Languages: Bangla + English (mixed bn-en)
+Requested channels: Facebook/Instagram/LinkedIn comments, Messenger/Instagram DMs, WhatsApp messages, PSTN phone, WhatsApp Calling, Messenger Calling
+Working branch: feature/ai-automation-foundation
+Main branch: NOT MODIFIED
+Merge status: NOT MERGED — waiting for the user's explicit merge instruction
+
+STEP 0 — ROADMAP AND BRANCH FOUNDATION
+Status: COMPLETED
+- Created the dedicated feature branch and documented the current application baseline.
+- Added docs/AI_AUTOMATION_ROADMAP.md and linked it from README.md.
+
+STEP 1 — DATABASE FOUNDATION
+Status: IMPLEMENTED IN REPOSITORY; NOT APPLIED TO SUPABASE
+- Added six tables: ai_automation_conversations, ai_automation_messages, ai_automation_events, ai_automation_consents, ai_automation_call_logs, ai_automation_audit_logs.
+- Added provider/channel/status/purpose constraints, indexes, unique provider IDs, foreign keys, and RLS on all six tables.
+- Added separate consent purposes for order verification, recording, transcription, marketing, WhatsApp Calling permission, and Messenger Calling permission.
+- Migration: supabase/migrations/202612060001_ai_automation_foundation.sql
+- IMPORTANT: migration has not been applied to the live Supabase project.
+
+STEP 2 — SHARED EVENT INGESTION
+Status: IMPLEMENTED
+- Added server-only provider-neutral event ingestion, signature-verification gate, provider-scoped idempotency, conditional worker claims, completion, retry, and failure transitions.
+- File: lib/ai-automation/events.ts
+
+STEP 3 — MESSENGER WEBHOOK INTEGRATION
+Status: IMPLEMENTED; FEATURE-FLAGGED
+- Existing Meta HMAC verification and human takeover preserved.
+- Messenger events can use normalized event persistence and idempotent processing when AI_AUTOMATION_EVENT_PIPELINE_ENABLED=true.
+- Normalized Messenger conversations, customer messages, human replies, and AI outbound messages are persisted.
+- Human-owned conversations remain AI-paused.
+- Keep the flag false until the migration is applied and Meta sandbox callbacks are verified.
+
+STEP 4 — ENVIRONMENT VALIDATION
+Status: IMPLEMENTED
+- Added server-side configuration diagnostics and admin-only no-store status endpoint.
+- Secrets are never returned; diagnostics show readiness and missing variable names.
+- Added .env.example placeholders and disabled-by-default feature flags.
+
+STEP 5 — UNIFIED INBOX APIs
+Status: IMPLEMENTED; DATABASE RUNTIME PENDING
+- Admin-only conversation list with channel/status filters and bounded pagination.
+- Admin pause/resume, status, self-assignment, audit trail, and message-history APIs.
+- Added a non-redirecting admin API guard.
+
+STEP 6 — ADMIN INBOX UI
+Status: IMPLEMENTED; DATA POPULATION PENDING
+- Added /admin/ai-automation with channel/status filters, conversation history, AI pause/resume, status changes, assignment, integration readiness, and call queue visibility.
+- Responsive desktop/mobile layout.
+- UI depends on migration and normalized channel data.
+
+STEP 7 — NORMALIZED MESSENGER HISTORY
+Status: IMPLEMENTED; FEATURE-FLAGGED
+- Inbound customer messages, human Business Suite echoes, and successful AI replies are stored in normalized conversations/messages.
+- Replayed processed events do not trigger a second customer reply.
+- Confirmed provider sends are not automatically repeated after later bookkeeping failures.
+
+STEP 8 — FACEBOOK AND INSTAGRAM COMMENT INGESTION
+Status: IMPLEMENTED; DISABLED BY DEFAULT
+- Added signed Meta webhook at /api/webhooks/meta-comments.
+- Ingests Facebook Page and Instagram comment-created events into the normalized inbox.
+- No automatic public comment replies are sent.
+
+STEP 9 — WHATSAPP BUSINESS INBOUND
+Status: IMPLEMENTED; DISABLED BY DEFAULT
+- Added signed WhatsApp webhook at /api/webhooks/whatsapp.
+- Ingests text/media metadata and sent/delivered/read/failed status callbacks.
+- WhatsApp STOP/no-call keywords withdraw call-related consent and pause AI for that conversation.
+- Media is not downloaded and media-only messages are not sent to the text AI worker.
+
+STEP 10 — INSTAGRAM DIRECT MESSAGES
+Status: IMPLEMENTED; DISABLED BY DEFAULT
+- Added signed Instagram webhook at /api/webhooks/instagram.
+- Ingests inbound DM messages and persists normalized history.
+- Outbound replies are handled by a separate guarded service, not webhook ingress.
+
+STEP 11 — LINKEDIN ORGANIZATION COMMENT NOTIFICATIONS
+Status: IMPLEMENTED; DISABLED BY DEFAULT; LINKEDIN APPROVAL REQUIRED
+- Added LinkedIn challenge-response and X-LI-Signature verification.
+- Ingests Organization Social Action COMMENT notifications only.
+- No general LinkedIn member-DM integration or automated comment replies are claimed.
+- Requires an approved Community Management API use case and organization administrator permission.
+
+STEP 12 — GUARDED OUTBOUND MESSAGING
+Status: IMPLEMENTED; NOT YET PROVIDER-TESTED
+- Added WhatsApp and Instagram customer-support text senders.
+- Requires an AI-enabled, non-closed conversation and a recent customer message inside the 24-hour messaging window.
+- Uses server-only credentials and an explicit Meta Graph API version.
+- No marketing/template messaging implemented.
+
+STEP 13 — BACKGROUND AI MESSAGE WORKER
+Status: IMPLEMENTED; SCHEDULER NOT CONFIGURED
+- Added secret-protected worker at POST /api/internal/ai-automation/worker.
+- Processes queued WhatsApp/Instagram text events through the existing NEXORA AI endpoint and guarded outbound senders.
+- Checks human pause/closed status, bounds batch size, retries transient failures, and skips media-only events.
+- A trusted scheduler must be configured after deployment; it is not automatic yet.
+
+STEP 14 — CALL CONSENT AND ORDER VERIFICATION QUEUE
+Status: IMPLEMENTED; NO LIVE CALLS
+- Added optional checkout consent for automated order-verification calls.
+- Consent is purpose-specific, versioned, tied to order evidence, and latest withdrawal overrides earlier grant.
+- Recording/transcription are separate consent purposes and remain disabled.
+- Added WhatsApp STOP/no-call opt-out handling.
+- Added consent-gated call queue, active-call duplicate guard, and maximum three attempts per order.
+
+STEP 15 — TWILIO PSTN ADAPTER
+Status: IMPLEMENTED; DISABLED BY DEFAULT; ACCOUNT SETUP REQUIRED
+- Added protected Twilio call worker, Bangladesh E.164 normalization, Asia/Dhaka 09:00–20:00 call window, signed status/TwiML callbacks, and keypad confirmation/decline/human-follow-up outcomes.
+- No recording or transcript storage.
+- IMPORTANT LIMITATION: current flow is a bilingual keypad IVR, not a full free-form conversational speech AI agent.
+- Requires Twilio account, Bangladesh outbound geo permissions, billing, and verified caller ID.
+
+STEP 16 — ADMIN CALL QUEUE
+Status: IMPLEMENTED
+- Added admin call-log API, call queue table, queued-call cancellation, and audit record.
+- Active provider calls cannot yet be hung up from the admin UI.
+
+STEP 17 — META IN-APP CALLING PERMISSIONS
+Status: PARTIALLY IMPLEMENTED; NO WHATSAPP/MESSENGER IN-APP CALLS
+- Added WhatsApp/Messenger call-permission consent purposes and checks.
+- Added signed Messenger call-permission reply ingestion.
+- WhatsApp Calling permission-request flow and call signaling are not implemented.
+- Messenger call initiation is not implemented.
+- Both Meta in-app calling feature flags must remain false.
+
+STEP 18 — CI VALIDATION FOUNDATION
+Status: PASSED ON FEATURE BRANCH
+- Added ESLint 9 flat configuration and GitHub Actions workflow .github/workflows/ai-automation-validation.yml.
+- Synced the existing npm lockfile through CI.
+- GitHub Actions run for commit c1ef8bd7b142b37bcd4b0dbb94b58ffad155c44 completed successfully:
+  - dependency installation: passed
+  - ESLint: passed (legacy any/anchor baseline remains warnings)
+  - TypeScript: passed
+  - Next.js production build: passed
+- No dedicated unit/integration test suite has been added yet.
+- CI success does not verify Supabase migrations, Meta/LinkedIn/WhatsApp/Twilio credentials, external webhooks, or live calls.
+
+REMAINING EXTERNAL / RELEASE BLOCKERS
+- Apply and verify the Supabase migration.
+- Add real provider secrets in hosting settings; do not put them in Git.
+- Configure Meta, WhatsApp, Instagram, LinkedIn, and Twilio assets, app review, subscriptions, and account permissions.
+- Configure trusted recurring schedulers for messaging and voice workers.
+- Add automated unit/integration tests for signatures, replay/idempotency, consent, handoff, call outcomes, and provider retries.
+- Complete WhatsApp Calling permission request and call signaling.
+- Complete Messenger Calling settings validation and call signaling.
+- Upgrade PSTN keypad IVR to a full conversational Bangla/English speech AI pipeline only after separate transcription consent and STT/TTS validation.
+- Run sandbox and real-device end-to-end tests before enabling any feature flag.
+
+
+STEP 19 — FOCUSED AUTOMATED VALIDATION TESTS
+Status: IMPLEMENTED; CI PASSED
+- Extracted pure Bangladesh phone normalization, E.164 conversion, Dhaka call-window, and call opt-out helpers to lib/ai-automation/validation.mjs with TypeScript declarations.
+- Added four Node built-in tests in tests/ai-automation/validation.test.mjs.
+- Added npm test script and inserted unit tests into GitHub Actions.
+- CI run 47637390103 on commit afb6ff5fe515073ead037769263f18541a3dcbc7 passed: 4/4 unit tests, ESLint, TypeScript, and Next.js production build.
+- ESLint passes with legacy any/anchor findings as warnings; no lint errors.
+
+Validation limitations:
+- No integration tests yet for provider HMAC signatures, replay/idempotency under concurrency, database/RLS, AI handoff, real provider APIs, or calls.
+- CI uses placeholder environment values and does not connect to live Supabase or provider accounts.
+
+NEXT IMPLEMENTATION STEP
+STEP 20 — Add signature/idempotency/consent integration tests and complete external provider setup plus sandbox end-to-end validation.

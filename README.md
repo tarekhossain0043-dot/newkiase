@@ -75,3 +75,12 @@ The webhook verifies Meta's `X-Hub-Signature-256` request signature using `META_
 ## Deployment
 
 Import the GitHub repository into Vercel with the standard Next.js settings. Add the required environment variables in Vercel, then redeploy. A successful GitHub commit is not by itself proof that the production deployment or external integrations are working.
+
+
+## AI Automation (implementation in progress)
+
+NEXORA's single-business omnichannel AI automation scope, phased delivery plan, provider constraints, and acceptance criteria are tracked in [docs/AI_AUTOMATION_ROADMAP.md](docs/AI_AUTOMATION_ROADMAP.md). The roadmap covers Facebook/Instagram/LinkedIn interactions, Messenger and WhatsApp messaging, phone/WhatsApp/Messenger voice, and AI-assisted order verification.
+
+This roadmap does not mean external channels are already connected. Each provider requires its own credentials, approved permissions, webhook subscriptions, and end-to-end testing before activation.
+
+See [docs/AI_AUTOMATION_PROVIDER_SETUP.md](docs/AI_AUTOMATION_PROVIDER_SETUP.md) for the environment-variable reference, webhook URLs, worker scheduling, consent requirements, and provider activation checklist. The current implementation is on `feature/ai-automation-foundation`; it has not been merged to `main`.
