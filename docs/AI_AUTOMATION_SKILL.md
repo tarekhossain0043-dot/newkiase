@@ -1,0 +1,45 @@
+# NEXORA AI Automation — Project Implementation Skill
+
+This guide is the project-specific engineering playbook for implementing NEXORA's single-business AI automation. It is repository documentation, not a change to the underlying AI model.
+
+## Fixed product decisions
+- Business scope: NEXORA only.
+- Languages: Bangla and English; accept mixed Bangla-English input.
+- Target channels: Facebook Page comments and Messenger, Instagram comments and DMs, LinkedIn interactions where approved APIs permit, WhatsApp messages/calls, Messenger calls, and ordinary phone calls.
+- Order verification must collect explicit customer intent. An AI risk score is never proof that an order is fake or real.
+
+## Mandatory workflow for every step
+1. Inspect the current branch and relevant implementation before editing.
+2. Work on `feature/ai-automation-foundation`; do not push directly to `main`.
+3. Implement exactly one bounded step at a time.
+4. Update this guide when a reusable implementation rule or architecture decision is learned.
+5. Update `AI_AUTOMATION_PROGRESS.txt` with completed work, pending work, test status, and next step.
+6. Update the roadmap checkboxes only when the stated completion criteria are met.
+7. Validate with the available build, lint, typecheck, migration review, and/or focused tests. Clearly record any validation that could not be run.
+8. Commit each completed step to the feature branch. Do not claim deployment, provider activation, migration application, or end-to-end success without evidence.
+9. Keep credentials server-side. Never commit real tokens or expose them via `NEXT_PUBLIC_*`.
+10. Before production activation, require provider permissions, business/account eligibility, consent and policy review, and sandbox testing.
+
+## Architecture rules
+- Normalize provider events into a provider-neutral event model.
+- Verify provider signatures/tokens before accepting webhook events.
+- Use provider-scoped event IDs for idempotency; webhook retries must not create duplicate messages or calls.
+- Persist the event and acknowledge webhooks quickly; use background processing for model calls, outbound messages, and telephony.
+- Fail closed: if signature verification, consent eligibility, or AI/human ownership state cannot be checked, do not send an automated response or initiate a call.
+- Human takeover must pause AI replies until explicitly resumed by an authorized admin.
+- Keep channel-specific policy/window checks inside each provider adapter.
+- Record delivery attempts, errors, call outcomes, consent evidence, and material AI/admin state changes.
+- Minimize personal data in provider payload metadata and define retention before production.
+- RLS must be enabled for private automation tables. Add explicit, reviewed access policies before exposing data to browser clients; otherwise use trusted server-side access only.
+
+## Database foundation rules
+- Use additive, timestamped Supabase migrations; do not rewrite applied migrations.
+- Use check constraints for finite channel/status/direction values.
+- Use foreign keys for internal relations and indexes for conversation timelines, event processing, customer lookup, and audit history.
+- Use unique provider identifiers for deduplication, allowing null where the provider does not supply an ID.
+- Store consent by purpose; customer-support consent does not imply call recording or marketing consent.
+- Never mark an order confirmed based only on an AI confidence/risk score.
+
+## Current implementation notes
+- Existing Messenger webhook and Messenger-specific handoff tables remain in place during the transition.
+- The new normalized automation schema is additive. Provider adapters and migration application are separate steps.
