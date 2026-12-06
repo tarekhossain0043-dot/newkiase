@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent } from "@/lib/ai-automation/events";
+import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent, queueAutomationEventForWorker } from "@/lib/ai-automation/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
           provider_timestamp: timestamp,
         });
         if (messageError && messageError.code !== "23505") throw messageError;
-        await completeAutomationEvent(claimedId, "processed");
+        await queueAutomationEventForWorker(claimedId);
       } catch (error) {
         console.error("Instagram direct message processing failed:", error);
         if (claimedId) {
