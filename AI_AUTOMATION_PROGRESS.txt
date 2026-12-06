@@ -144,5 +144,19 @@ Validation:
 - GitHub commits verified.
 - WABA/phone number eligibility, permissions, webhook subscriptions, sandbox callbacks, build/lint tests, and live Supabase tests have not been verified.
 
+STEP 10 — INSTAGRAM DIRECT MESSAGE INGESTION
+Status: IMPLEMENTED IN REPOSITORY; DISABLED BY DEFAULT; PROVIDER VALIDATION PENDING
+- Added GET/POST /api/webhooks/instagram for signed Instagram messaging callbacks.
+- Normalizes inbound DM events into instagram_dm conversations/messages with provider message ID deduplication.
+- Handles text and non-text message metadata without downloading media in webhook ingress.
+- Ignores outbound echo callbacks and does not send automated DM replies.
+- Added Instagram account environment placeholder, feature flag, and admin readiness diagnostics.
+- Updated project skill.
+
+Validation:
+- Reviewed Instagram channel and provider enum values against migration and event service.
+- GitHub commits verified.
+- Instagram Professional account setup, permissions, messaging product eligibility, webhook subscription, sandbox callbacks, build/lint tests, and live Supabase tests remain unverified.
+
 NEXT STEP
-STEP 10 — Add Instagram Direct message webhook ingestion using the Meta app, with channel-specific permissions and messaging-window controls; outbound replies remain disabled pending review.
+STEP 11 — Add LinkedIn interaction ingestion only where approved organization APIs grant access; do not assume general member messaging/comment access.
