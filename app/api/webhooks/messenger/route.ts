@@ -224,6 +224,7 @@ export async function POST(request: Request) {
         continue;
       }
 
+      let outboundSent = false;
       try {
         if (eventPipelineEnabled) {
           await persistNormalizedMessengerMessage({
@@ -272,6 +273,9 @@ export async function POST(request: Request) {
           throw new Error(`Messenger Send API failed with status ${sent.status}: ${providerError.slice(0, 500)}`);
         }
 
+        outboundSent = true;
+        if (claimedEventId) await completeAutomationEvent(claimedEventId, "processed");
+
         if (eventPipelineEnabled) {
           let providerMessageId: string | null = null;
           try {
@@ -292,11 +296,10 @@ export async function POST(request: Request) {
           });
         }
 
-        if (claimedEventId) await completeAutomationEvent(claimedEventId, "processed");
         console.info("NEXORA AI Messenger reply sent.");
       } catch (error) {
         console.error("Messenger event processing failed:", error);
-        if (claimedEventId) {
+        if (claimedEventId && !outboundSent) {
           try {
             await failAutomationEvent(
               claimedEventId,
@@ -307,6 +310,10 @@ export async function POST(request: Request) {
             console.error("Could not mark Messenger event retryable:", statusError);
           }
           retryNeeded = true;
+        } else if (claimedEventId && outboundSent) {
+          // Never retry a provider send that has already succeeded: Meta's
+          // Send API does not give this handler a reliable idempotency token.
+          console.error("AI reply was sent; subsequent event bookkeeping failed and requires review.");
         }
       }
     }
