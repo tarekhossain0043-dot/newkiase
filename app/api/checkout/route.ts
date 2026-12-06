@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { recordCustomerConsent } from "@/lib/ai-automation/consent";
+import { queueOrderVerificationCall } from "@/lib/ai-automation/calls";
 
 const validPaymentMethods = ["cod", "bkash_manual", "nagad_manual"] as const;
 
@@ -229,6 +230,7 @@ export async function POST(request: Request) {
           textVersion: "order-verification-call-v1",
           evidence: { order_id: order.id, checkbox_checked: true },
         });
+        await queueOrderVerificationCall(order.id, phone);
       } catch (consentError) {
         console.error("[checkout] order-verification consent could not be saved; no call may be placed:", consentError);
       }
