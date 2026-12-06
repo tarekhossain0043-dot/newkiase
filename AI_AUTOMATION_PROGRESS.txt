@@ -149,5 +149,18 @@ REMAINING EXTERNAL / RELEASE BLOCKERS
 - Upgrade PSTN keypad IVR to a full conversational Bangla/English speech AI pipeline only after separate transcription consent and STT/TTS validation.
 - Run sandbox and real-device end-to-end tests before enabling any feature flag.
 
+
+STEP 19 — FOCUSED AUTOMATED VALIDATION TESTS
+Status: IMPLEMENTED; CI PASSED
+- Extracted pure Bangladesh phone normalization, E.164 conversion, Dhaka call-window, and call opt-out helpers to lib/ai-automation/validation.mjs with TypeScript declarations.
+- Added four Node built-in tests in tests/ai-automation/validation.test.mjs.
+- Added npm test script and inserted unit tests into GitHub Actions.
+- CI run 47637390103 on commit afb6ff5fe515073ead037769263f18541a3dcbc7 passed: 4/4 unit tests, ESLint, TypeScript, and Next.js production build.
+- ESLint passes with legacy any/anchor findings as warnings; no lint errors.
+
+Validation limitations:
+- No integration tests yet for provider HMAC signatures, replay/idempotency under concurrency, database/RLS, AI handoff, real provider APIs, or calls.
+- CI uses placeholder environment values and does not connect to live Supabase or provider accounts.
+
 NEXT IMPLEMENTATION STEP
-STEP 19 — Add focused automated tests for pure validation/consent logic and provider webhook signature/idempotency paths, then re-run CI.
+STEP 20 — Add signature/idempotency/consent integration tests and complete external provider setup plus sandbox end-to-end validation.
