@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/supabase/admin";
+import { getAdminApiUser } from "@/lib/supabase/admin-api";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,8 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
-    const { user } = await requireAdmin();
+    const user = await getAdminApiUser();
+    if (!user) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
     const { id } = await context.params;
     if (!UUID_PATTERN.test(id)) return NextResponse.json({ error: "Invalid conversation ID." }, { status: 400 });
 
