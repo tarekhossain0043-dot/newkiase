@@ -10,6 +10,11 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  metaComments: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -32,6 +37,14 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const metaCommentsEnabled = process.env.AI_AUTOMATION_META_COMMENTS_ENABLED === "true";
+  const metaCommentsMissing = missingVariables([
+    "META_APP_SECRET",
+    "META_VERIFY_TOKEN",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -41,6 +54,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     messenger: {
       configured: messengerMissing.length === 0,
       missing: messengerMissing,
+    },
+    metaComments: {
+      enabled: metaCommentsEnabled,
+      configured: metaCommentsEnabled && metaCommentsMissing.length === 0,
+      missing: metaCommentsEnabled ? metaCommentsMissing : [],
     },
   };
 }
