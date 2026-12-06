@@ -47,7 +47,7 @@
 - [ ] Add provider-specific setup guides and webhook test fixtures.
 
 ### Phase 3 — Voice channel adapters
-- [ ] Phone calls via a selected programmable telephony provider (provider selection and Bangladesh number/calling availability must be validated first).
+- [x] Add consent-gated Twilio PSTN outbound verification adapter with status callbacks and Bangladesh call-window guard (account geo permissions, verified caller ID, billing, and live tests remain pending).
 - [ ] WhatsApp Business Calling API, subject to account eligibility, permissions, and regional availability.
 - [ ] Messenger API Calling, subject to Meta app/account eligibility and calling permissions.
 - [ ] Real-time speech pipeline: Bangla/English ASR, turn-taking, TTS, interruption handling, call status webhooks, and human transfer.
