@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/supabase/admin";
+import { getAdminApiUser } from "@/lib/supabase/admin-api";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    await requireAdmin();
+    const admin = await getAdminApiUser();
+    if (!admin) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
     const url = new URL(request.url);
     const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "30", 10) || 30));
     const db = createSupabaseServiceClient();
@@ -25,7 +26,8 @@ export async function GET(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const { user } = await requireAdmin();
+    const user = await getAdminApiUser();
+    if (!user) return NextResponse.json({ error: "Admin authentication required." }, { status: 401 });
     const body = await request.json();
     const callId = typeof body.call_id === "string" ? body.call_id : "";
     if (!/^[0-9a-f-]{36}$/i.test(callId) || body.action !== "cancel") {
