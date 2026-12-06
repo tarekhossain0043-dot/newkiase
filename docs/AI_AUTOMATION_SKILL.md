@@ -82,3 +82,11 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Keep conversation status and AI ownership separate. Human takeover is represented by `ai_enabled=false`; assignment is an independent admin field.
 - Write an audit event for admin conversation state changes. Audit write failures must be logged and surfaced for operational monitoring.
 - Return only the fields required by the inbox UI and set private no-store cache headers.
+
+
+## Admin inbox UI rules
+- Keep the unified inbox under the existing `/admin` middleware protection and call only admin-protected APIs.
+- Keep provider connection readiness visible without exposing credential values.
+- Provide channel/status filters, a conversation list, message history, and explicit AI pause/resume and assignment controls.
+- Clearly show that an empty normalized inbox may mean the migration/adapters are not active; do not imply external channels are connected just because the UI exists.
+- Keep mobile layout usable by stacking the conversation list and thread on narrow screens.
