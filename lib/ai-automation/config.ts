@@ -30,6 +30,10 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  worker: {
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -90,6 +94,13 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const workerMissing = missingVariables([
+    "AI_AUTOMATION_WORKER_SECRET",
+    "OPENAI_API_KEY",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -119,6 +130,10 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       enabled: linkedinEnabled,
       configured: linkedinEnabled && linkedinMissing.length === 0,
       missing: linkedinEnabled ? linkedinMissing : [],
+    },
+    worker: {
+      configured: workerMissing.length === 0,
+      missing: workerMissing,
     },
   };
 }
