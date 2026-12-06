@@ -202,5 +202,21 @@ Validation:
 - No trusted scheduler configured; worker is not automatically invoked until an external/Vercel scheduler is configured.
 - Build/lint, concurrency/replay tests, provider sandbox sends, and live Supabase tests remain unrun.
 
+STEP 14 — CALL CONSENT, OPT-OUT, AND ORDER VERIFICATION QUEUE
+Status: IMPLEMENTED IN REPOSITORY; NO LIVE CALLS
+- Added optional checkout checkbox for explicit automated order-verification calls (not marketing; no recording/transcription consent).
+- Checkout API stores purpose-specific order_verification_call consent with order ID evidence; failure to persist consent never grants permission.
+- Added consent service to normalize Bangladesh phone formats and check the latest consent state; later withdrawal overrides earlier grants.
+- Added WhatsApp STOP/no-call keyword handling to withdraw call/recording/transcription/marketing consent and pause AI for that WhatsApp conversation.
+- Added queueOrderVerificationCall with explicit-consent gate, duplicate active-call guard, and maximum three attempts per order.
+- Added admin call-log listing API and voice readiness diagnostics.
+- No call is placed: queued tasks remain pending provider configuration and an approved voice adapter.
+- Updated project skill and environment example.
+
+Validation:
+- Reviewed consent-purpose values and call-log columns against the migration.
+- Verified checkout consent is optional and does not imply recording/transcription consent.
+- No build, checkout runtime, opt-out webhook, or live call test run. Migration not applied and no telephony provider selected.
+
 NEXT STEP
-STEP 14 — Build consent capture, opt-out handling, and a call-eligibility gate before any automated phone/WhatsApp/Messenger call workflow.
+STEP 15 — Add voice-provider adapter contract and a no-call-until-verified gate for PSTN/WhatsApp/Messenger calling; provider/region approval remains a prerequisite.
