@@ -74,5 +74,19 @@ Validation:
 - Confirmed status endpoint uses existing requireAdmin authorization pattern.
 - Build/lint/API runtime tests were not run; no production environment values were inspected or changed.
 
+STEP 5 — UNIFIED INBOX API FOUNDATION
+Status: IMPLEMENTED IN REPOSITORY; DATABASE RUNTIME PENDING
+- Added GET /api/admin/ai-automation/conversations with channel/status filters and bounded pagination.
+- Added PATCH /api/admin/ai-automation/conversations/[id] for AI pause/resume, open/pending/closed status, and self-assignment/unassignment.
+- Added GET /api/admin/ai-automation/conversations/[id]/messages with bounded pagination.
+- All endpoints require admin authorization, use the server service client after authorization, validate input, and disable caching.
+- Conversation updates write an admin audit record.
+- Updated project skill.
+
+Validation:
+- Reviewed route authorization, input validation, schema field names, and service-client boundaries.
+- GitHub commits verified.
+- Build/lint/API runtime tests were not run. The database migration remains unapplied, so these endpoints are not runtime-ready until migration application.
+
 NEXT STEP
-STEP 5 — Build the provider-neutral admin inbox APIs and conversation controls.
+STEP 6 — Build the admin unified inbox UI using the protected APIs.
