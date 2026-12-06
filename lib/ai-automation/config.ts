@@ -25,6 +25,11 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  linkedin: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -75,6 +80,16 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const linkedinEnabled = process.env.AI_AUTOMATION_LINKEDIN_ENABLED === "true";
+  const linkedinMissing = missingVariables([
+    "LINKEDIN_CLIENT_ID",
+    "LINKEDIN_CLIENT_SECRET",
+    "LINKEDIN_ACCESS_TOKEN",
+    "LINKEDIN_ORGANIZATION_ID",
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -99,6 +114,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
       enabled: instagramDmEnabled,
       configured: instagramDmEnabled && instagramDmMissing.length === 0,
       missing: instagramDmEnabled ? instagramDmMissing : [],
+    },
+    linkedin: {
+      enabled: linkedinEnabled,
+      configured: linkedinEnabled && linkedinMissing.length === 0,
+      missing: linkedinEnabled ? linkedinMissing : [],
     },
   };
 }
