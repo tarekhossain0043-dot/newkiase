@@ -37,7 +37,7 @@
 - [x] Build provider-neutral conversation/message persistence and admin APIs (admin-only list, update/assignment, and message-history endpoints; migration application pending).
 - [x] Integrate existing Messenger webhook with the shared event pipeline behind a feature flag; preserve signature verification and human takeover (live activation pending migration and sandbox validation).
 - [ ] Add human takeover, AI pause/resume, retry state, and message delivery status consistently.
-- [ ] Add admin inbox UI with channel filters and conversation assignment.
+- [x] Add admin inbox UI with channel filters, message history, AI pause/resume, status changes, and admin self-assignment (normalized data population pending).
 
 ### Phase 2 — Social and messaging channels
 - [ ] Facebook Page comments: ingest, moderation workflow, eligible private replies/public replies.
