@@ -158,10 +158,11 @@ export async function POST(request: Request) {
               });
             }
             const db = createSupabaseServiceClient();
-            await db.from("ai_automation_conversations")
+            const { error: pauseError } = await db.from("ai_automation_conversations")
               .update({ ai_enabled: false, updated_at: new Date().toISOString() })
               .eq("channel", "whatsapp")
               .eq("external_conversation_id", from);
+            if (pauseError) throw pauseError;
             await completeAutomationEvent(claimedId, "ignored");
             continue;
           }
