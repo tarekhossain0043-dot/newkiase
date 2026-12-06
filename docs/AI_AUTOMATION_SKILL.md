@@ -116,3 +116,10 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Keep media binary downloads out of webhook ingress; store content type and fetch media later through a separately authorized worker.
 - Keep inbound processing disabled by default with `AI_AUTOMATION_WHATSAPP_ENABLED=false` until WABA/phone number setup, permissions, approved webhook subscriptions, migration, and sandbox tests are complete.
 - Do not send WhatsApp replies from the inbound webhook. Outbound messaging requires a separate adapter that enforces the customer-service window, approved templates where required, opt-outs, and consent/policy.
+
+
+## Instagram Direct webhook rules
+- Use the Instagram webhook object and messaging event array; verify the shared Meta app HMAC signature before parsing.
+- Use the provider message ID as the event/message idempotency key and persist only bounded text/content-type metadata.
+- Keep DM ingestion disabled by default with `AI_AUTOMATION_INSTAGRAM_DM_ENABLED=false` until the Instagram Professional account, connected Page, messaging product, approved permissions, webhook subscriptions, migration, and sandbox tests are confirmed.
+- Do not send DM replies from the inbound webhook. A future outbound adapter must enforce the Instagram messaging window, recipient interaction rules, and human handoff.
