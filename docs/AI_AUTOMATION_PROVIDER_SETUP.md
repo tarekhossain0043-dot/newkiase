@@ -90,7 +90,7 @@ Do not enable either until the relevant business account, app permissions, recip
 
 ## 9. Validation and rollout
 
-The GitHub Actions workflow `.github/workflows/ai-automation-validation.yml` runs dependency installation, ESLint, TypeScript, and a production build. ESLint's legacy `any` and root-anchor rules are warnings because the existing storefront has a large pre-existing baseline; the CI run still must complete without errors.
+The GitHub Actions workflow `.github/workflows/ai-automation-validation.yml` runs dependency installation, Node unit tests, ESLint, TypeScript, and a production build. Four focused validation tests currently pass. ESLint's legacy `any` and root-anchor rules are warnings because the existing storefront has a large pre-existing baseline; the CI run still must complete without errors.
 
 After merge and deployment:
 - Apply the migration.
