@@ -1,0 +1,46 @@
+NEXORA AI AUTOMATION — PROGRESS LOG
+=====================================
+
+Business scope: Single business (NEXORA)
+Languages: Bangla + English (bn-en)
+Voice targets: Phone + WhatsApp Calling + Messenger Calling
+Working branch: feature/ai-automation-foundation
+Main branch: Not modified by this work
+
+STEP 0 — ROADMAP AND BRANCH FOUNDATION
+Status: COMPLETED (repository documentation committed)
+- Inspected existing AI chat endpoint, Messenger webhook, admin order API, and Supabase migration conventions.
+- Created docs/AI_AUTOMATION_ROADMAP.md.
+- Linked the roadmap from README.md.
+- Created dedicated feature branch.
+Commit: 2fa7de5103b15db615ebc8f637e41280d4848008
+
+STEP 1 — DATABASE FOUNDATION
+Status: IMPLEMENTED IN REPOSITORY; NOT YET APPLIED TO SUPABASE
+- Added provider-neutral conversations table.
+- Added normalized messages table and provider message ID uniqueness.
+- Added webhook events table with provider-scoped idempotency key.
+- Added purpose-specific consent records.
+- Added phone/WhatsApp/Messenger call lifecycle logs.
+- Added audit log table.
+- Enabled RLS on all six tables; no browser-facing policies are defined yet.
+- Added indexes, constraints, foreign keys, and table comments.
+Migration: supabase/migrations/202612060001_ai_automation_foundation.sql
+Project skill: docs/AI_AUTOMATION_SKILL.md
+
+Validation:
+- SQL reviewed for table relationships, constraints, uniqueness, and server-only default access.
+- Not executed against the user's Supabase project.
+- No application build or end-to-end test was run in this documentation/schema-only step.
+
+PENDING
+- Apply migration in Supabase and verify tables/RLS.
+- Implement shared event ingestion/service layer and tests.
+- Integrate existing Messenger webhook with the normalized event pipeline.
+- Build admin unified inbox.
+- Add Facebook/Instagram/WhatsApp/LinkedIn adapters subject to API approval.
+- Add voice provider adapters after provider/region eligibility validation.
+- Add consent-gated order verification call workflow.
+
+NEXT STEP
+STEP 2 — Shared event ingestion and idempotent processing service.
