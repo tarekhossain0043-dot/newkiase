@@ -172,3 +172,10 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Announce that the caller is an automated NEXORA AI assistant. Do not record calls or persist speech transcripts without their separate purpose-specific consent.
 - The current PSTN flow is a bilingual keypad-based verification IVR, not a free-form conversational voice agent. Do not describe it as full-duplex speech AI; that requires a separately tested Bangla/English STT/TTS streaming pipeline.
 - Twilio Bangladesh outbound calling, account geo permissions, verified caller ID, and billing must be confirmed in the user's Twilio account before enabling the voice feature flag.
+
+
+## Admin voice queue rules
+- Expose call logs only through admin-protected APIs and display only operational fields needed for review.
+- Admin cancellation is allowed only while a call is still queued; an active provider call requires a separate authenticated provider hangup action.
+- Keep queued/initiated/answered/completed/failed/no-answer outcomes distinct. Never mark an order confirmed solely because the call connected.
+- The current Twilio PSTN integration uses keypad responses and is not a full conversational AI voice agent. Do not enable until the provider, verified caller ID, geo permissions, and call flow have been tested.
