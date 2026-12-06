@@ -108,7 +108,7 @@ export async function POST(request: Request) {
       try {
         const stored = await ingestAutomationEvent({
           provider,
-          eventId: commentId,
+          eventId: `comment:${commentId}`.slice(0, 512),
           eventType: "comment.created",
           signatureVerified: true,
           payload: {
