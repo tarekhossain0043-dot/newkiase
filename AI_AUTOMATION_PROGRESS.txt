@@ -158,5 +158,20 @@ Validation:
 - GitHub commits verified.
 - Instagram Professional account setup, permissions, messaging product eligibility, webhook subscription, sandbox callbacks, build/lint tests, and live Supabase tests remain unverified.
 
+STEP 11 — LINKEDIN ORGANIZATION COMMENT NOTIFICATION INGESTION
+Status: IMPLEMENTED IN REPOSITORY; DISABLED BY DEFAULT; LINKEDIN APPROVAL REQUIRED
+- Added GET webhook challenge response using HMAC-SHA256 with LINKEDIN_CLIENT_SECRET.
+- Added POST verification for X-LI-Signature using the exact raw body and hmacsha256= prefix.
+- Ingests COMMENT organization social-action notifications, deduplicated by notificationId plus subscriber.
+- Stores available decorated comment text or a clear placeholder when LinkedIn supplies only URNs; no unsupported member-DM automation is claimed.
+- Added LinkedIn server-side environment placeholders, feature flag, and admin readiness diagnostics.
+- Updated project skill.
+
+Validation:
+- Implementation follows LinkedIn's official webhook validation/signature and Organization Social Action Notifications documentation.
+- GitHub commits verified; no live LinkedIn app, permission, organization subscription, or callback test performed.
+- LinkedIn requires an approved webhook use case and the subscriber's rw_organization_admin permission; only public-post social actions generate these notifications.
+- Build/lint and live Supabase tests remain unrun.
+
 NEXT STEP
-STEP 11 — Add LinkedIn interaction ingestion only where approved organization APIs grant access; do not assume general member messaging/comment access.
+STEP 12 — Implement safe outbound messaging adapters for approved channels, with opt-out, consent, and platform messaging-window enforcement; no automatic sending until provider readiness is verified.
