@@ -3,7 +3,7 @@ import "server-only";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export type ConsentChannel = "website" | "facebook_messenger" | "instagram_dm" | "whatsapp" | "linkedin_messages" | "phone";
-export type ConsentPurpose = "customer_support" | "order_verification_call" | "call_recording" | "call_transcription" | "marketing";
+export type ConsentPurpose = "customer_support" | "order_verification_call" | "call_recording" | "call_transcription" | "marketing" | "whatsapp_call_permission" | "messenger_call_permission";
 export type ConsentStatus = "granted" | "denied" | "withdrawn";
 
 export function normalizePhoneForConsent(phone: string): string {
@@ -44,7 +44,7 @@ export async function getLatestCustomerConsent(phoneInput: string, purpose: Cons
   const phone = normalizePhoneForConsent(phoneInput);
   const db = createSupabaseServiceClient();
   const { data, error } = await db.from("ai_automation_consents")
-    .select("id,consent_status,captured_at,channel")
+    .select("id,consent_status,captured_at,channel,evidence")
     .eq("customer_phone", phone)
     .eq("purpose", purpose)
     .order("captured_at", { ascending: false })
@@ -79,4 +79,25 @@ export async function canRecordCustomerCall(phone: string): Promise<boolean> {
 
 export async function canTranscribeCustomerCall(phone: string): Promise<boolean> {
   return hasCurrentCustomerConsent(phone, "call_transcription");
+}
+
+
+async function hasUnexpiredCallPermission(phone: string, purpose: "whatsapp_call_permission" | "messenger_call_permission") {
+  const latest = await getLatestCustomerConsent(phone, purpose);
+  if (latest?.consent_status !== "granted") return false;
+  const evidence = latest.evidence && typeof latest.evidence === "object" ? latest.evidence as Record<string, unknown> : {};
+  const expiry = Number(evidence.expiration_timestamp || 0);
+  return !expiry || expiry * 1000 > Date.now();
+}
+
+export async function canInitiateWhatsAppCall(phone: string) {
+  const orderConsent = await canInitiateOrderVerificationCall(phone);
+  const platformPermission = await hasUnexpiredCallPermission(phone, "whatsapp_call_permission");
+  return { allowed: orderConsent.allowed && platformPermission, consentId: platformPermission ? orderConsent.consentId : null, reason: !orderConsent.allowed ? orderConsent.reason : !platformPermission ? "WhatsApp in-app call permission has not been granted or has expired." : null };
+}
+
+export async function canInitiateMessengerCall(phone: string) {
+  const orderConsent = await canInitiateOrderVerificationCall(phone);
+  const platformPermission = await hasUnexpiredCallPermission(phone, "messenger_call_permission");
+  return { allowed: orderConsent.allowed && platformPermission, consentId: platformPermission ? orderConsent.consentId : null, reason: !orderConsent.allowed ? orderConsent.reason : !platformPermission ? "Messenger call permission has not been granted or has expired." : null };
 }
