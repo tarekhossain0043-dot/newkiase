@@ -36,7 +36,7 @@
 - [x] Add server-side shared event ingestion, provider-scoped deduplication, guarded worker claims, and retry/failure state transitions (implementation committed; Supabase migration application and runtime verification pending).
 - [x] Build provider-neutral conversation/message persistence and admin APIs (admin-only list, update/assignment, and message-history endpoints; migration application pending).
 - [x] Integrate existing Messenger webhook with the shared event pipeline behind a feature flag; preserve signature verification and human takeover (live activation pending migration and sandbox validation).
-- [ ] Add human takeover, AI pause/resume, retry state, and message delivery status consistently.
+- [x] Add human takeover, AI pause/resume, retry state, and message delivery status consistently for the Messenger adapter (other channels pending).
 - [x] Add admin inbox UI with channel filters, message history, AI pause/resume, status changes, and admin self-assignment (normalized data population pending).
 
 ### Phase 2 — Social and messaging channels
