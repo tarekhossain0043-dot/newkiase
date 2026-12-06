@@ -14,7 +14,7 @@ export function normalizePhoneForConsent(phone: string): string {
 }
 
 export async function recordCustomerConsent(input: {
-  phone: string;
+  phone?: string;
   externalCustomerId?: string | null;
   channel: ConsentChannel;
   purpose: ConsentPurpose;
@@ -23,8 +23,10 @@ export async function recordCustomerConsent(input: {
   textVersion?: string;
   evidence?: Record<string, unknown>;
 }) {
-  const phone = normalizePhoneForConsent(input.phone);
-  if (phone.length < 8 || phone.length > 15) throw new Error("A valid customer phone number is required for consent.");
+  const phone = input.phone ? normalizePhoneForConsent(input.phone) : null;
+  if ((!phone || phone.length < 8 || phone.length > 15) && !input.externalCustomerId) {
+    throw new Error("A customer phone number or external customer ID is required for consent.");
+  }
   const db = createSupabaseServiceClient();
   const { data, error } = await db.from("ai_automation_consents").insert({
     customer_phone: phone,
@@ -40,12 +42,12 @@ export async function recordCustomerConsent(input: {
   return data;
 }
 
-export async function getLatestCustomerConsent(phoneInput: string, purpose: ConsentPurpose) {
-  const phone = normalizePhoneForConsent(phoneInput);
+export async function getLatestCustomerConsent(identifier: string, purpose: ConsentPurpose, lookup: "phone" | "external_customer_id" = "phone") {
+  const normalized = lookup === "phone" ? normalizePhoneForConsent(identifier) : identifier;
   const db = createSupabaseServiceClient();
   const { data, error } = await db.from("ai_automation_consents")
     .select("id,consent_status,captured_at,channel,evidence")
-    .eq("customer_phone", phone)
+    .eq(lookup === "phone" ? "customer_phone" : "external_customer_id", normalized)
     .eq("purpose", purpose)
     .order("captured_at", { ascending: false })
     .limit(1)
@@ -82,8 +84,8 @@ export async function canTranscribeCustomerCall(phone: string): Promise<boolean>
 }
 
 
-async function hasUnexpiredCallPermission(phone: string, purpose: "whatsapp_call_permission" | "messenger_call_permission") {
-  const latest = await getLatestCustomerConsent(phone, purpose);
+async function hasUnexpiredCallPermission(identifier: string, purpose: "whatsapp_call_permission" | "messenger_call_permission", lookup: "phone" | "external_customer_id" = "phone") {
+  const latest = await getLatestCustomerConsent(identifier, purpose, lookup);
   if (latest?.consent_status !== "granted") return false;
   const evidence = latest.evidence && typeof latest.evidence === "object" ? latest.evidence as Record<string, unknown> : {};
   const expiry = Number(evidence.expiration_timestamp || 0);
@@ -96,8 +98,8 @@ export async function canInitiateWhatsAppCall(phone: string) {
   return { allowed: orderConsent.allowed && platformPermission, consentId: platformPermission ? orderConsent.consentId : null, reason: !orderConsent.allowed ? orderConsent.reason : !platformPermission ? "WhatsApp in-app call permission has not been granted or has expired." : null };
 }
 
-export async function canInitiateMessengerCall(phone: string) {
+export async function canInitiateMessengerCall(phone: string, psid: string) {
   const orderConsent = await canInitiateOrderVerificationCall(phone);
-  const platformPermission = await hasUnexpiredCallPermission(phone, "messenger_call_permission");
+  const platformPermission = await hasUnexpiredCallPermission(psid, "messenger_call_permission", "external_customer_id");
   return { allowed: orderConsent.allowed && platformPermission, consentId: platformPermission ? orderConsent.consentId : null, reason: !orderConsent.allowed ? orderConsent.reason : !platformPermission ? "Messenger call permission has not been granted or has expired." : null };
 }
