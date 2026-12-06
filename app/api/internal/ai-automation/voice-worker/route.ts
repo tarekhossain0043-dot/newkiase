@@ -30,7 +30,7 @@ function toE164Bangladesh(phone: string) {
   throw new Error("Customer phone must be a valid Bangladesh mobile number.");
 }
 
-async function startTwilioCall(callLog: any, request: Request) {
+async function startTwilioCall(callLog: any) {
   const accountSid = process.env.TWILIO_ACCOUNT_SID;
   const authToken = process.env.TWILIO_AUTH_TOKEN;
   const callerId = process.env.TWILIO_CALLER_ID;
@@ -39,6 +39,7 @@ async function startTwilioCall(callLog: any, request: Request) {
     throw new Error("Twilio Account SID, Auth Token, verified caller ID, and NEXT_PUBLIC_SITE_URL are required.");
   }
 
+  const toNumber = toE164Bangladesh(callLog.customer_phone);
   const db = createSupabaseServiceClient();
   const { data: latest, error: latestError } = await db.from("ai_automation_call_logs")
     .select("id,order_id,customer_phone,consent_id,call_status,attempt_number")
@@ -67,16 +68,17 @@ async function startTwilioCall(callLog: any, request: Request) {
 
   const callLogId = encodeURIComponent(latest.id);
   const form = new URLSearchParams({
-    To: toE164Bangladesh(latest.customer_phone),
+    To: toNumber,
     From: callerId,
     Url: `${baseUrl}/api/webhooks/voice/twilio/twiml?callLogId=${callLogId}`,
     Method: "POST",
     StatusCallback: `${baseUrl}/api/webhooks/voice/twilio/status?callLogId=${callLogId}`,
     StatusCallbackMethod: "POST",
-    StatusCallbackEvent: "initiated ringing answered completed",
     Timeout: "25",
-    Record: "false",
   });
+  for (const event of ["initiated", "ringing", "answered", "completed"]) {
+    form.append("StatusCallbackEvent", event);
+  }
 
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${accountSid}/Calls.json`, {
     method: "POST",
@@ -132,7 +134,7 @@ async function run(request: Request) {
   let failed = 0;
   for (const task of tasks || []) {
     try {
-      const result = await startTwilioCall(task, request);
+      const result = await startTwilioCall(task);
       if (result === "initiated") initiated += 1;
       else skipped += 1;
     } catch (error) {
