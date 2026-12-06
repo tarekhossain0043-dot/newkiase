@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
-import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent, queueAutomationEventForWorker } from "@/lib/ai-automation/events";
+import { claimAutomationEvent, failAutomationEvent, ingestAutomationEvent, queueAutomationEventForWorker } from "@/lib/ai-automation/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
