@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { normalizePhoneForConsent, recordCustomerConsent } from "@/lib/ai-automation/consent";
 import { claimAutomationEvent, completeAutomationEvent, failAutomationEvent, ingestAutomationEvent, queueAutomationEventForWorker } from "@/lib/ai-automation/events";
 
 export const runtime = "nodejs";
@@ -142,6 +143,29 @@ export async function POST(request: Request) {
             content: normalized.content,
             contentType: normalized.contentType,
           });
+
+          const optOutText = typeof normalized.content === "string" ? normalized.content.trim().toLocaleLowerCase() : "";
+          const isOptOut = ["stop", "stop all", "stop calls", "no calls", "বন্ধ", "কল বন্ধ", "কল করবেন না"].includes(optOutText);
+          if (isOptOut) {
+            for (const purpose of ["order_verification_call", "call_recording", "call_transcription", "marketing"] as const) {
+              await recordCustomerConsent({
+                phone: normalizePhoneForConsent(from),
+                channel: "whatsapp",
+                purpose,
+                status: "withdrawn",
+                source: "whatsapp_stop_keyword",
+                evidence: { provider_message_id: messageId, keyword: optOutText },
+              });
+            }
+            const db = createSupabaseServiceClient();
+            await db.from("ai_automation_conversations")
+              .update({ ai_enabled: false, updated_at: new Date().toISOString() })
+              .eq("channel", "whatsapp")
+              .eq("external_conversation_id", from);
+            await completeAutomationEvent(claimedId, "ignored");
+            continue;
+          }
+
           await queueAutomationEventForWorker(claimedId);
         } catch (error) {
           console.error("WhatsApp inbound message processing failed:", error);
