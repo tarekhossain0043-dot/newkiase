@@ -33,14 +33,33 @@ Validation:
 - Not executed against the user's Supabase project.
 - No application build or end-to-end test was run in this documentation/schema-only step.
 
+STEP 2 — SHARED EVENT INGESTION AND IDEMPOTENT PROCESSING
+Status: IMPLEMENTED IN REPOSITORY; RUNTIME VERIFICATION PENDING
+- Added server-only module: lib/ai-automation/events.ts.
+- Added provider-neutral event types for Meta Messenger/Instagram/Facebook, WhatsApp, LinkedIn, website, and telephony.
+- Rejects unverified events, unsupported providers, invalid identifiers/types, non-object JSON payloads, and payloads larger than 64 KB.
+- Persists verified events to ai_automation_events before webhook acknowledgement.
+- Uses the database unique key (provider, event_id) to return an existing record for duplicate deliveries.
+- Adds conditional worker claim so only one worker can claim a received/retry event.
+- Adds processed/ignored completion and retryable/permanent failure transitions with bounded error text.
+- Updated docs/AI_AUTOMATION_SKILL.md with reusable implementation rules.
+- Updated docs/AI_AUTOMATION_ROADMAP.md.
+
+Validation:
+- Reviewed implementation against the authored migration columns and status constraints.
+- GitHub branch file commit verified.
+- TypeScript build, lint, unit tests, and Supabase runtime tests were not run in this connector-only workflow.
+- The required Supabase migration is still NOT applied; runtime calls will fail until it is applied.
+- Existing Messenger webhook is intentionally not yet refactored; that is the next bounded integration step.
+
 PENDING
 - Apply migration in Supabase and verify tables/RLS.
-- Implement shared event ingestion/service layer and tests.
-- Integrate existing Messenger webhook with the normalized event pipeline.
+- Add executable tests and run build/lint/typecheck in a local checkout/CI.
+- Refactor existing Messenger webhook to persist/claim events through this shared pipeline.
 - Build admin unified inbox.
 - Add Facebook/Instagram/WhatsApp/LinkedIn adapters subject to API approval.
 - Add voice provider adapters after provider/region eligibility validation.
 - Add consent-gated order verification call workflow.
 
 NEXT STEP
-STEP 2 — Shared event ingestion and idempotent processing service.
+STEP 3 — Integrate the existing Messenger webhook with shared event ingestion, preserving current human takeover behavior.
