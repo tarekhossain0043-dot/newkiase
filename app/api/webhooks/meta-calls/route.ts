@@ -67,7 +67,6 @@ export async function POST(request: Request) {
         claimedId = claimed.id;
 
         await recordCustomerConsent({
-          phone: psid,
           externalCustomerId: psid,
           channel: "facebook_messenger",
           purpose: "messenger_call_permission",
