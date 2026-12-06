@@ -107,3 +107,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Store a minimized normalized comment record and provider-scoped event ID; do not store full raw webhook payloads.
 - Keep comment ingestion disabled by default with `AI_AUTOMATION_META_COMMENTS_ENABLED=false` until Meta app subscriptions, permissions, account eligibility, migration, and sandbox callbacks are verified.
 - Do not auto-publish public comment replies from this ingestion route. Add a separate moderated outbound action only after required Page/Instagram permissions and platform policy checks are confirmed.
+
+
+## WhatsApp Business webhook rules
+- Verify the Meta HMAC signature and WhatsApp webhook verification token before accepting callbacks.
+- Ingest only the `whatsapp_business_account` object and the `messages` field; normalize message IDs, sender phone, timestamp, content type, and optional contact name.
+- Record delivery status callbacks idempotently and update the normalized message delivery state.
+- Keep media binary downloads out of webhook ingress; store content type and fetch media later through a separately authorized worker.
+- Keep inbound processing disabled by default with `AI_AUTOMATION_WHATSAPP_ENABLED=false` until WABA/phone number setup, permissions, approved webhook subscriptions, migration, and sandbox tests are complete.
+- Do not send WhatsApp replies from the inbound webhook. Outbound messaging requires a separate adapter that enforces the customer-service window, approved templates where required, opt-outs, and consent/policy.
