@@ -82,7 +82,7 @@ create table if not exists public.ai_automation_consents (
   )),
   purpose text not null check (purpose in (
     'customer_support', 'order_verification_call', 'call_recording',
-    'call_transcription', 'marketing'
+    'call_transcription', 'marketing', 'whatsapp_call_permission', 'messenger_call_permission'
   )),
   consent_status text not null check (consent_status in ('granted', 'denied', 'withdrawn')),
   consent_text_version text,
