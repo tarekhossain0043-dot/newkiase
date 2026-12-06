@@ -244,5 +244,19 @@ Validation:
 - Reviewed API admin guard, allowed cancellation state, call-log fields, and UI endpoint usage.
 - GitHub commits verified; build/browser and provider callback tests not run.
 
+STEP 17 — META IN-APP CALL PERMISSION FOUNDATION
+Status: PARTIALLY IMPLEMENTED; NO WHATSAPP/MESSENGER IN-APP CALLS
+- Extended consent schema purposes with whatsapp_call_permission and messenger_call_permission.
+- Added consent checks that require both order-verification consent and a current Meta channel-specific call permission.
+- Added signed Meta Page webhook route to record Messenger call-permission replies and expiry evidence.
+- Added disabled-by-default feature flags and admin readiness diagnostics for WhatsApp/Messenger Calling.
+- WhatsApp Calling permission-request send/response capture and actual call signaling are not implemented; Messenger call initiation is not implemented.
+- Updated project skill.
+
+Validation:
+- Reviewed Meta Messenger call-permission reply webhook shape and read-only call permission/settings endpoints.
+- WhatsApp Calling requires a separate permission request/approval from the user and account-level Calling enablement; the checkout consent alone is insufficient.
+- No Meta account/app permissions, business calling settings, callback subscriptions, or live call tests have been verified.
+
 NEXT STEP
-STEP 17 — Add Meta call-permission state capture and provider eligibility diagnostics for WhatsApp Calling and Messenger Calling. Do not initiate those calls until Meta permissions are granted.
+STEP 18 — Add automated tests and run the full project build/lint/typecheck; fix all static errors before considering the feature branch merge-ready.
