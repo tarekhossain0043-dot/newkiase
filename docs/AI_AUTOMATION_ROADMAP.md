@@ -30,7 +30,7 @@
 - [x] Record scope, language, channel targets, current repository baseline, and implementation phases.
 - [x] Define normalized channel/event/conversation types and database migrations (migration authored; Supabase application pending).
 - [x] Add idempotency, delivery-attempt status, audit log, and purpose-specific consent records (schema authored; provider connection status remains pending).
-- [ ] Add environment-variable validation and safe diagnostics (never return secrets).
+- [x] Add server-side environment validation and admin-only safe diagnostics (reports missing variable names; never returns secret values).
 
 ### Phase 1 — Unified inbox foundation
 - [x] Add server-side shared event ingestion, provider-scoped deduplication, guarded worker claims, and retry/failure state transitions (implementation committed; Supabase migration application and runtime verification pending).
