@@ -168,9 +168,11 @@ STEP 20 — Add signature/idempotency/consent integration tests and complete ext
 
 
 STEP 21 — FAIL-CLOSED OUTBOUND FEATURE-FLAG HARDENING
-Status: IMPLEMENTED ON FOLLOW-UP BRANCH; CI VALIDATION PENDING
+Status: IMPLEMENTED; CI PASSED; MERGED TO MAIN
 - Added `AI_AUTOMATION_MESSENGER_ENABLED=false`; the Messenger webhook still verifies signed events and preserves human takeover, but no longer generates/sends AI replies unless this flag is explicitly true.
 - Added worker-time checks for WhatsApp and Instagram flags before claiming queued events; disabled channels leave queued work untouched.
 - Added independent feature-flag checks inside WhatsApp and Instagram outbound senders immediately before any provider API request.
 - Updated readiness diagnostics, `.env.example`, provider setup, skill guide, and this progress log.
-- This follow-up must pass CI and be merged before the fail-closed guarantee is considered complete.
+- CI run 47638225792 passed unit tests, ESLint, TypeScript, and Next.js production build.
+- Merged via PR #22; merge commit 91ffcf4ca539094631f4702b4198c0b2a315bf54.
+- Messenger, WhatsApp, and Instagram outbound paths now have explicit server-side per-channel hard gates. Credentials alone cannot activate them.
