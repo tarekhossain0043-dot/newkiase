@@ -33,6 +33,7 @@
 - [ ] Add environment-variable validation and safe diagnostics (never return secrets).
 
 ### Phase 1 — Unified inbox foundation
+- [x] Add server-side shared event ingestion, provider-scoped deduplication, guarded worker claims, and retry/failure state transitions (implementation committed; Supabase migration application and runtime verification pending).
 - [ ] Build provider-neutral conversation/message persistence and admin APIs.
 - [ ] Refactor existing Messenger webhook to use the shared event pipeline without breaking current behavior.
 - [ ] Add human takeover, AI pause/resume, retry state, and message delivery status consistently.
