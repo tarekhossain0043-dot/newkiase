@@ -34,6 +34,11 @@ export interface AiAutomationEnvironmentStatus {
     configured: boolean;
     missing: string[];
   };
+  voice: {
+    enabled: boolean;
+    configured: boolean;
+    missing: string[];
+  };
 }
 
 function missingVariables(names: string[]): string[] {
@@ -101,6 +106,14 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     "SUPABASE_SERVICE_ROLE_KEY",
   ]);
 
+  const voiceEnabled = process.env.AI_AUTOMATION_VOICE_ENABLED === "true";
+  const voiceMissing = missingVariables([
+    "TELEPHONY_PROVIDER",
+    "TELEPHONY_API_KEY",
+    "TELEPHONY_API_SECRET",
+    "TELEPHONY_FROM_NUMBER",
+  ]);
+
   return {
     eventPipeline: {
       enabled: eventPipelineEnabled,
@@ -134,6 +147,11 @@ export function getAiAutomationEnvironmentStatus(): AiAutomationEnvironmentStatu
     worker: {
       configured: workerMissing.length === 0,
       missing: workerMissing,
+    },
+    voice: {
+      enabled: voiceEnabled,
+      configured: voiceEnabled && voiceMissing.length === 0,
+      missing: voiceEnabled ? voiceMissing : [],
     },
   };
 }
