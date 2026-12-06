@@ -98,3 +98,12 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Persist AI outbound messages only after the provider confirms a successful send. Mark the event processed immediately after successful send before non-critical history bookkeeping, so a logging failure cannot cause a duplicate customer reply on webhook retry.
 - If a provider send fails before success is confirmed, mark the event retryable. Never automatically retry after a successful send whose subsequent audit/history bookkeeping failed; surface that case for reconciliation.
 - Replayed events already in processing/processed/ignored/failed states must not trigger another customer-visible action. Retryable/received records may be claimed again.
+
+
+## Meta comment ingestion rules
+- Use a dedicated signed webhook route for Page feed comments and Instagram comment notifications.
+- Verify `X-Hub-Signature-256` before parsing or persisting any callback.
+- Ingest only comment-create events; do not treat edits/deletions as new customer comments.
+- Store a minimized normalized comment record and provider-scoped event ID; do not store full raw webhook payloads.
+- Keep comment ingestion disabled by default with `AI_AUTOMATION_META_COMMENTS_ENABLED=false` until Meta app subscriptions, permissions, account eligibility, migration, and sandbox callbacks are verified.
+- Do not auto-publish public comment replies from this ingestion route. Add a separate moderated outbound action only after required Page/Instagram permissions and platform policy checks are confirmed.
