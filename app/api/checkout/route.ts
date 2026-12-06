@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { recordCustomerConsent } from "@/lib/ai-automation/consent";
 
 const validPaymentMethods = ["cod", "bkash_manual", "nagad_manual"] as const;
 
@@ -213,6 +214,25 @@ export async function POST(request: Request) {
       reference_id: order.id,
     });
     if (notificationError) console.error("[checkout] admin notification insert failed:", notificationError);
+
+    // Consent is optional and purpose-specific. A persistence failure never
+    // grants permission: the call workflow will fail closed without this row.
+    if (body.order_verification_call_consent === true) {
+      try {
+        await recordCustomerConsent({
+          phone,
+          externalCustomerId: user?.id ?? null,
+          channel: "website",
+          purpose: "order_verification_call",
+          status: "granted",
+          source: "checkout",
+          textVersion: "order-verification-call-v1",
+          evidence: { order_id: order.id, checkbox_checked: true },
+        });
+      } catch (consentError) {
+        console.error("[checkout] order-verification consent could not be saved; no call may be placed:", consentError);
+      }
+    }
 
     return NextResponse.json({ order_number: order.order_number, status: order.status, payment_status: order.payment_status, subtotal, delivery_fee: deliveryFee, total }, { status: 201 });
   } catch (error) {
