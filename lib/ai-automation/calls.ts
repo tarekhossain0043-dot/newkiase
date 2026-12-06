@@ -26,7 +26,7 @@ export async function queueOrderVerificationCall(orderId: string, customerPhone:
   if (countError) throw countError;
   if ((count || 0) >= 3) return { queued: false, reason: "Maximum verification call attempts reached." };
 
-  const provider = process.env.TELEPHONY_PROVIDER?.trim() || "unconfigured";
+  const provider = process.env.TELEPHONY_PROVIDER === "twilio" ? "twilio" : "unconfigured";
   const { data, error } = await db.from("ai_automation_call_logs").insert({
     order_id: orderId,
     customer_phone: customerPhone,
