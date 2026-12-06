@@ -7,15 +7,17 @@ const compat = new FlatCompat({
 });
 
 const config = [
+  {
+    ignores: [".next/**", ".next/types/**", "node_modules/**", "out/**", "build/**", "next-env.d.ts"],
+  },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     rules: {
-      // The existing codebase has a large legacy any/anchor baseline. Keep
-      // these visible as warnings while CI validates the new automation code.
+      // Existing legacy code has a large any/anchor baseline; keep these
+      // visible as warnings while new automation changes are reviewed.
       "@typescript-eslint/no-explicit-any": "warn",
       "@next/next/no-html-link-for-pages": "warn",
     },
-    ignores: [".next/**", "node_modules/**", "out/**", "build/**", "next-env.d.ts"],
   },
 ];
 
