@@ -1,17 +1,12 @@
 import "server-only";
 
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
+import { normalizePhoneForConsent } from "@/lib/ai-automation/validation.mjs";
+export { normalizePhoneForConsent } from "@/lib/ai-automation/validation.mjs";
 
 export type ConsentChannel = "website" | "facebook_messenger" | "instagram_dm" | "whatsapp" | "linkedin_messages" | "phone";
 export type ConsentPurpose = "customer_support" | "order_verification_call" | "call_recording" | "call_transcription" | "marketing" | "whatsapp_call_permission" | "messenger_call_permission";
 export type ConsentStatus = "granted" | "denied" | "withdrawn";
-
-export function normalizePhoneForConsent(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 11 && digits.startsWith("0")) return "88" + digits;
-  if (digits.length === 13 && digits.startsWith("880")) return digits;
-  return digits;
-}
 
 export async function recordCustomerConsent(input: {
   phone?: string;
