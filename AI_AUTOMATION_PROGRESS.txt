@@ -187,5 +187,20 @@ Validation:
 - GitHub commits verified.
 - Provider API version, app permissions, sandbox sends, build/lint tests, and live Supabase runtime have not been verified.
 
+STEP 13 — PROTECTED BACKGROUND AI MESSAGE WORKER
+Status: IMPLEMENTED IN REPOSITORY; SCHEDULER AND PROVIDER TESTS PENDING
+- Added POST/GET /api/internal/ai-automation/worker protected by constant-time Bearer secret comparison.
+- Worker claims queued WhatsApp/Instagram text events, loads conversation history, skips paused/closed conversations and media-only events, calls the existing NEXORA customer-support AI endpoint, and sends through the channel-specific 24-hour-window-guarded outbound service.
+- Adds bounded batch size, retryable failures, and avoids automatic resend after provider acceptance.
+- WhatsApp and Instagram inbound webhook events now queue for this worker instead of being marked complete immediately.
+- Added AI_AUTOMATION_WORKER_SECRET placeholder and admin readiness diagnostics.
+- Updated project skill.
+
+Validation:
+- Reviewed worker event types, normalized message history, provider routing, authorization, and outbound eligibility checks.
+- GitHub commits verified.
+- No trusted scheduler configured; worker is not automatically invoked until an external/Vercel scheduler is configured.
+- Build/lint, concurrency/replay tests, provider sandbox sends, and live Supabase tests remain unrun.
+
 NEXT STEP
-STEP 13 — Add a protected background event worker to process queued inbound WhatsApp/Instagram/comment events through the existing NEXORA AI and approved reply services, with human takeover and retry safeguards.
+STEP 14 — Build consent capture, opt-out handling, and a call-eligibility gate before any automated phone/WhatsApp/Messenger call workflow.
