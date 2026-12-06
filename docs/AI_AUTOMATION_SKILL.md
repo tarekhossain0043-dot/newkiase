@@ -123,3 +123,13 @@ This guide is the project-specific engineering playbook for implementing NEXORA'
 - Use the provider message ID as the event/message idempotency key and persist only bounded text/content-type metadata.
 - Keep DM ingestion disabled by default with `AI_AUTOMATION_INSTAGRAM_DM_ENABLED=false` until the Instagram Professional account, connected Page, messaging product, approved permissions, webhook subscriptions, migration, and sandbox tests are confirmed.
 - Do not send DM replies from the inbound webhook. A future outbound adapter must enforce the Instagram messaging window, recipient interaction rules, and human handoff.
+
+
+## LinkedIn organization notification rules
+- Support only the Organization Social Action Notifications API when the LinkedIn app has an approved webhook use case and the required Community Management API access.
+- Validate webhook ownership with the `challengeCode` GET flow using HMAC-SHA256 and the app client secret; validate POST callbacks using `X-LI-Signature` over the exact raw body prefixed with `hmacsha256=`.
+- Deduplicate by LinkedIn `notificationId` plus subscriber identity.
+- Subscribe only a member with the required `rw_organization_admin` permission and current administrator role for the organization.
+- Only public-post social action notifications are delivered by this API. Do not assume LinkedIn supports general personal DMs or all comments.
+- Keep the webhook disabled until app use-case approval, webhook registration/validation, member subscription, organization role, token, and sandbox delivery are verified.
+- Do not auto-reply to comments in the notification webhook. Retrieve details through approved APIs and add a separate policy-checked outbound action later.
