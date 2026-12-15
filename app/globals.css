@@ -2801,3 +2801,65 @@ footer{background:#17191c}
   .admin-primary-btn,
   .admin-secondary-btn { white-space: normal; line-height: 1.35; }
 }
+
+
+/* Dashboard-managed category filters in the storefront sidebar */
+.shop-sidebar .category-filter-options{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  margin-top:10px;
+  max-height:260px;
+  overflow-y:auto;
+  padding:2px 3px 2px 0;
+}
+.shop-sidebar .category-filter-option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  padding:9px 11px;
+  border:1px solid rgba(38,36,32,.11);
+  border-radius:9px;
+  background:#fff;
+  color:#514d47;
+  text-align:left;
+  font:inherit;
+  font-size:13px;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.shop-sidebar .category-filter-option span{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.shop-sidebar .category-filter-option b{
+  flex:0 0 auto;
+  min-width:25px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:#f1f0ed;
+  color:#6d675e;
+  font-size:11px;
+  font-weight:600;
+  text-align:center;
+}
+.shop-sidebar .category-filter-option:hover,
+.shop-sidebar .category-filter-option.selected{
+  border-color:#29251f;
+  background:#29251f;
+  color:#fff;
+}
+.shop-sidebar .category-filter-option.selected b,
+.shop-sidebar .category-filter-option:hover b{
+  background:rgba(255,255,255,.16);
+  color:#fff;
+}
+@media(max-width:620px){
+  .shop-sidebar .category-filter-options{max-height:220px}
+  .shop-sidebar .category-filter-option{min-height:42px}
+}
