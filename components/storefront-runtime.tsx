@@ -97,8 +97,8 @@ export default function StorefrontRuntime() {
   useEffect(() => {
     if (window.location.pathname.startsWith("/admin")) return;
     let active = true;
-    let timer: ReturnType<typeof window.setTimeout> | undefined;
-    let interval: ReturnType<typeof window.setInterval> | undefined;
+    let timer: number | undefined;
+    let interval: number | undefined;
     const display = async () => {
       try {
         const response = await fetch("/api/storefront/settings", { cache: "no-store" });
