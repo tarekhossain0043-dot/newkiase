@@ -27,7 +27,8 @@ const storefrontDefaults = {
 const storefrontKeys = Object.keys(storefrontDefaults);
 const paymentKeys = ["cod_enabled","bkash_enabled","nagad_enabled","bkash_number","nagad_number","bkash_instructions","nagad_instructions"];
 const appearanceDefaults = { theme: "light", primary_color: "#5b4bdb", accent_color: "#d8ed8b", page_background: "#f7f6f1", text_color: "#24241f", muted_color: "#77766f", card_background: "#ffffff", page_background_image: "", font_family: "DM Sans", border_radius: "4px" };
-const loadingDefaults = { enabled: true, style: "spinner", label: "Loading your experience…", background: "#f7f6f1", color: "#5b4bdb", duration_ms: 450 };\nconst saleToastDefaults = { enabled: false, title: "Special offer!", message: "Enjoy our latest sale. Shop now!", discount_text: "Up to 27% OFF", interval_seconds: 45, duration_ms: 5000, position: "bottom-right" };
+const loadingDefaults = { enabled: true, style: "spinner", label: "Loading your experience…", background: "#f7f6f1", color: "#5b4bdb", duration_ms: 450 };
+const saleToastDefaults = { enabled: false, title: "Special offer!", message: "Enjoy our latest sale. Shop now!", discount_text: "Up to 27% OFF", interval_seconds: 45, duration_ms: 5000, position: "bottom-right" };
 
 const paymentDefaults = {
   cod_enabled: true,
