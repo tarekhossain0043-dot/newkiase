@@ -730,3 +730,37 @@
     translate: 0 0;
   }
 }
+
+
+/* Product catalogue: show the complete source image without cropping. */
+.shop .product-card .product-img {
+  display: grid !important;
+  place-items: center !important;
+  aspect-ratio: 1.13 / 1 !important;
+  padding: 14px 16px !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f7f8fa 100%) !important;
+}
+
+.shop .product-card .product-img img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  mix-blend-mode: normal !important;
+  transform: none !important;
+}
+
+.shop .product-card:hover .product-img img {
+  transform: none !important;
+}
+
+@media (max-width: 620px) {
+  .shop .product-card .product-img {
+    aspect-ratio: 1 / 1 !important;
+    padding: 10px !important;
+  }
+}
