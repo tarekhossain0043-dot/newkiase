@@ -17,3 +17,24 @@ return {id:gi*1000+i+1,category:group.category,brand,name:i < group.names.length
 export const categoryInfo: { name: Exclude<Category, "All">; img: string; desc: string }[] = [
 {name:"Shoes",img:"photo-1542291026-7eec264c27ff",desc:"Step out in style"},{name:"Cosmetics",img:"photo-1596462502278-27bfdc403348",desc:"Your daily glow"},{name:"Accessories",img:"photo-1548036328-c9fa89d128fa",desc:"Finish the look"},{name:"Socks",img:"photo-1586350977771-b3b0c4e",desc:"Everyday comfort"},{name:"Shoe Care",img:"photo-1525966222134-fcfa99b8ae77",desc:"Keep them fresh"},{name:"Hair & Body Care",img:"photo-1547887538-e3a2f32cb1cc",desc:"Feel fresh daily"}];
 export const formatPrice=(n:number)=>"৳"+n.toLocaleString("en-BD");
+
+
+/** Gur is sold by weight; the catalogue price is the per-kilogram price. */
+export const isGurProduct = (name: string, category = ""): boolean =>
+  /gur|গুড়|গুড়|patali|পাটালি|খাঁটি\s*রস\s*কুটির/i.test(name + " " + category);
+
+export const getGurWeightKg = (selection: string): number => {
+  const value = String(selection || "").trim().toLowerCase();
+  const match = value.match(/(\\d+(?:\\.\\d+)?)\\s*(?:kg|কেজি)\\b?/i);
+  return match ? Math.max(0.1, Number(match[1]) || 1) : 1;
+};
+
+export const getSelectedProductPrice = (
+  basePrice: number,
+  name: string,
+  category: string,
+  selection: string,
+  variantPriceDelta = 0,
+): number => isGurProduct(name, category)
+  ? basePrice * getGurWeightKg(selection)
+  : basePrice + (Number(variantPriceDelta) || 0);
