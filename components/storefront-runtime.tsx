@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";\nimport { toast } from "react-toastify";
+import { useEffect } from "react";
+import { toast } from "react-toastify";
 
 export default function StorefrontRuntime() {
   useEffect(() => {
