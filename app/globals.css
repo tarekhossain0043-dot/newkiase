@@ -2863,3 +2863,63 @@ footer{background:#17191c}
   .shop-sidebar .category-filter-options{max-height:220px}
   .shop-sidebar .category-filter-option{min-height:42px}
 }
+
+
+/* Clear, high-contrast sale labels on catalogue cards and product detail pages. */
+.product-media .product-discount {
+  z-index: 4 !important;
+  top: 13px !important;
+  left: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 31px !important;
+  padding: 7px 12px !important;
+  border: 1px solid rgb(255 255 255 / 72%) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #e9ff70 0%, #b8e63e 100%) !important;
+  color: #17210b !important;
+  box-shadow: 0 5px 16px rgb(68 105 20 / 22%) !important;
+  font-size: 12px !important;
+  font-weight: 900 !important;
+  letter-spacing: .02em !important;
+}
+
+.detail-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.detail-discount-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid #d8f18a;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #edffb7, #c7ed66);
+  color: #24330d;
+  box-shadow: 0 5px 15px rgb(88 120 25 / 13%);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .02em;
+}
+
+.gur-price-note {
+  margin: -12px 0 18px !important;
+  color: #68705b !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+}
+
+@media (max-width: 520px) {
+  .product-media .product-discount {
+    top: 8px !important;
+    left: 8px !important;
+    min-height: 27px !important;
+    padding: 5px 9px !important;
+    font-size: 10px !important;
+  }
+  .detail-discount-badge { font-size: 11px; padding: 6px 9px; }
+}
