@@ -58,7 +58,8 @@ export async function GET() {
       banners: banners ?? [],
       brands: Array.isArray(brands?.value) ? brands.value.filter((x: any) => x && x.is_active !== false) : [],
       appearance: { ...appearanceDefaults, ...(appearance?.value && typeof appearance.value === "object" ? appearance.value : {}) },
-      loading: { ...loadingDefaults, ...(loading?.value && typeof loading.value === "object" ? loading.value : {}) },\n      sale_toast: { ...saleToastDefaults, ...(saleToast?.value && typeof saleToast.value === "object" ? saleToast.value : {}) },
+      loading: { ...loadingDefaults, ...(loading?.value && typeof loading.value === "object" ? loading.value : {}) },
+      sale_toast: { ...saleToastDefaults, ...(saleToast?.value && typeof saleToast.value === "object" ? saleToast.value : {}) },
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     console.error("[storefront settings]", error);
