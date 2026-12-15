@@ -49,6 +49,7 @@ export async function GET() {
       db.from("site_settings").select("value").eq("key", "brands").maybeSingle(),
       db.from("site_settings").select("value").eq("key", "appearance").maybeSingle(),
       db.from("site_settings").select("value").eq("key", "loading").maybeSingle(),
+      db.from("site_settings").select("value").eq("key", "sale_toast").maybeSingle(),
     ]);
     return NextResponse.json({
       storefront: { ...storefrontDefaults, ...(storefront?.value && typeof storefront.value === "object" ? storefront.value : {}) },
