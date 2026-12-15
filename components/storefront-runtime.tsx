@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect } from "react";\nimport { toast } from "react-toastify";
 
 export default function StorefrontRuntime() {
   useEffect(() => {
@@ -92,5 +92,37 @@ export default function StorefrontRuntime() {
     };
   }, []);
 
+
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/admin")) return;
+    let active = true;
+    let timer: ReturnType<typeof window.setTimeout> | undefined;
+    let interval: ReturnType<typeof window.setInterval> | undefined;
+    const display = async () => {
+      try {
+        const response = await fetch("/api/storefront/settings", { cache: "no-store" });
+        const data = await response.json();
+        if (!active || !response.ok) return;
+        const config = data.sale_toast || {};
+        if (!config.enabled) return;
+        const intervalMs = Math.max(15, Math.min(3600, Number(config.interval_seconds) || 45)) * 1000;
+        const key = "nexora-sale-toast-last-shown";
+        const last = Number(sessionStorage.getItem(key) || 0);
+        const wait = Math.max(0, intervalMs - (Date.now() - last));
+        const show = () => {
+          if (!active || document.visibilityState === "hidden") return;
+          const message = [config.title, config.discount_text, config.message].filter(Boolean).join(" · ");
+          toast.info(message, { toastId: "nexora-sale-promotion", autoClose: Math.max(2000, Math.min(15000, Number(config.duration_ms) || 5000)), position: config.position || "bottom-right", className: "sale-promotion-toast" });
+          sessionStorage.setItem(key, String(Date.now()));
+        };
+        timer = window.setTimeout(() => {
+          show();
+          interval = window.setInterval(show, intervalMs);
+        }, wait);
+      } catch { /* Storefront remains usable if settings cannot be loaded. */ }
+    };
+    display();
+    return () => { active = false; if (timer) window.clearTimeout(timer); if (interval) window.clearInterval(interval); };
+  }, []);
   return null;
 }
