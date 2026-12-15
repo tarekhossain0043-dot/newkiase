@@ -28,7 +28,7 @@ const storefrontKeys = Object.keys(storefrontDefaults);
 const paymentKeys = ["cod_enabled","bkash_enabled","nagad_enabled","bkash_number","nagad_number","bkash_instructions","nagad_instructions"];
 const appearanceDefaults = { theme: "light", primary_color: "#5b4bdb", accent_color: "#d8ed8b", page_background: "#f7f6f1", text_color: "#24241f", muted_color: "#77766f", card_background: "#ffffff", page_background_image: "", font_family: "DM Sans", border_radius: "4px" };
 const loadingDefaults = { enabled: true, style: "spinner", label: "Loading your experience…", background: "#f7f6f1", color: "#5b4bdb", duration_ms: 450 };
-const saleToastDefaults = { enabled: false, title: "Special offer!", message: "Enjoy our latest sale. Shop now!", discount_text: "Up to 27% OFF", interval_seconds: 45, duration_ms: 5000, position: "bottom-right" };
+const saleToastDefaults = { enabled: false, title: "Special offer!", message: "Enjoy our latest sale. Shop now!", discount_text: "Special offer", product_ids: [], interval_seconds: 45, duration_ms: 6000, position: "bottom-right" };
 
 const paymentDefaults = {
   cod_enabled: true,
@@ -52,6 +52,26 @@ export async function GET() {
       db.from("site_settings").select("value").eq("key", "loading").maybeSingle(),
       db.from("site_settings").select("value").eq("key", "sale_toast").maybeSingle(),
     ]);
+    const rawSaleToast = saleToast?.value && typeof saleToast.value === "object" ? saleToast.value as Record<string, unknown> : {};
+    const productIds = Array.isArray(rawSaleToast.product_ids) ? [...new Set(rawSaleToast.product_ids.filter((id): id is string => typeof id === "string" && id.length > 0))].slice(0, 30) : [];
+    let saleToastProducts: { id: string; name: string; slug: string; price: number; compare_at_price: number | null; image_url: string }[] = [];
+    if (rawSaleToast.enabled === true && productIds.length) {
+      const { data: selectedProducts, error: selectedProductsError } = await db
+        .from("products")
+        .select("id,name,slug,price,compare_at_price,product_images(storage_path,sort_order)")
+        .eq("status", "active")
+        .in("id", productIds);
+      if (selectedProductsError) throw selectedProductsError;
+      const byId = new Map((selectedProducts ?? []).map((product: any) => [product.id, product]));
+      saleToastProducts = productIds.map((id) => byId.get(id)).filter(Boolean).map((product: any) => ({
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: Number(product.price || 0),
+        compare_at_price: product.compare_at_price == null ? null : Number(product.compare_at_price),
+        image_url: [...(product.product_images || [])].sort((a: any, b: any) => Number(a.sort_order || 0) - Number(b.sort_order || 0))[0]?.storage_path || "",
+      }));
+    }
     return NextResponse.json({
       storefront: { ...storefrontDefaults, ...(storefront?.value && typeof storefront.value === "object" ? storefront.value : {}) },
       payment: { ...paymentDefaults, ...(payment?.value && typeof payment.value === "object" ? payment.value : {}) },
@@ -59,7 +79,7 @@ export async function GET() {
       brands: Array.isArray(brands?.value) ? brands.value.filter((x: any) => x && x.is_active !== false) : [],
       appearance: { ...appearanceDefaults, ...(appearance?.value && typeof appearance.value === "object" ? appearance.value : {}) },
       loading: { ...loadingDefaults, ...(loading?.value && typeof loading.value === "object" ? loading.value : {}) },
-      sale_toast: { ...saleToastDefaults, ...(saleToast?.value && typeof saleToast.value === "object" ? saleToast.value : {}) },
+      sale_toast: { ...saleToastDefaults, ...rawSaleToast, product_ids: productIds, products: saleToastProducts },
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     console.error("[storefront settings]", error);
