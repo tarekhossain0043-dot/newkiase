@@ -25,7 +25,7 @@ export const isGurProduct = (name: string, category = ""): boolean =>
 
 export const getGurWeightKg = (selection: string): number => {
   const value = String(selection || "").trim().toLowerCase();
-  const match = value.match(/(\\d+(?:\\.\\d+)?)\\s*(?:kg|কেজি)\\b?/i);
+  const match = value.match(/(\d+(?:\.\d+)?)\s*(?:kg|কেজি)/i);
   return match ? Math.max(0.1, Number(match[1]) || 1) : 1;
 };
 
