@@ -99,21 +99,52 @@ export default function StorefrontRuntime() {
     let active = true;
     let timer: number | undefined;
     let interval: number | undefined;
+    let productIndex = 0;
     const display = async () => {
       try {
         const response = await fetch("/api/storefront/settings", { cache: "no-store" });
         const data = await response.json();
         if (!active || !response.ok) return;
         const config = data.sale_toast || {};
-        if (!config.enabled) return;
+        const products = Array.isArray(config.products) ? config.products.filter((product: any) => product && product.id && product.name) : [];
+        if (!config.enabled || products.length === 0) return;
         const intervalMs = Math.max(15, Math.min(3600, Number(config.interval_seconds) || 45)) * 1000;
+        const durationMs = Math.max(2500, Math.min(15000, Number(config.duration_ms) || 6000));
         const key = "nexora-sale-toast-last-shown";
         const last = Number(sessionStorage.getItem(key) || 0);
         const wait = Math.max(0, intervalMs - (Date.now() - last));
         const show = () => {
           if (!active || document.visibilityState === "hidden") return;
-          const message = [config.title, config.discount_text, config.message].filter(Boolean).join(" · ");
-          toast.info(message, { toastId: "nexora-sale-promotion", autoClose: Math.max(2000, Math.min(15000, Number(config.duration_ms) || 5000)), position: config.position || "bottom-right", className: "sale-promotion-toast" });
+          const product = products[productIndex % products.length];
+          productIndex += 1;
+          const currentPrice = Number(product.price || 0);
+          const comparePrice = Number(product.compare_at_price || 0);
+          const hasDiscount = comparePrice > currentPrice && comparePrice > 0;
+          const discount = hasDiscount ? Math.round((1 - currentPrice / comparePrice) * 100) : 0;
+          const badge = discount > 0 ? `${discount}% OFF` : (config.discount_text || "SPECIAL OFFER");
+          toast.info(
+            <div className="sale-promo-card">
+              {product.image_url ? <img className="sale-promo-image" src={product.image_url} alt={product.name} /> : <div className="sale-promo-image sale-promo-image-placeholder" aria-hidden="true">N</div>}
+              <div className="sale-promo-copy">
+                <small className="sale-promo-badge">{badge}</small>
+                <b className="sale-promo-heading">{config.title || "Special offer!"}</b>
+                <span className="sale-promo-product-name">{product.name}</span>
+                <span className="sale-promo-prices"><strong>৳{currentPrice.toLocaleString("en-BD")}</strong>{hasDiscount ? <del>৳{comparePrice.toLocaleString("en-BD")}</del> : null}</span>
+                <a className="sale-promo-cta" href={"/product/" + product.id}>Shop now <span aria-hidden="true">↗</span></a>
+                {config.message ? <p className="sale-promo-message">{config.message}</p> : null}
+              </div>
+            </div>,
+            {
+              toastId: "nexora-sale-promotion",
+              autoClose: durationMs,
+              position: config.position || "bottom-right",
+              className: "sale-promotion-toast",
+              closeButton: true,
+              closeOnClick: false,
+              draggable: true,
+              pauseOnHover: true,
+            }
+          );
           sessionStorage.setItem(key, String(Date.now()));
         };
         timer = window.setTimeout(() => {
@@ -123,7 +154,12 @@ export default function StorefrontRuntime() {
       } catch { /* Storefront remains usable if settings cannot be loaded. */ }
     };
     display();
-    return () => { active = false; if (timer) window.clearTimeout(timer); if (interval) window.clearInterval(interval); };
+    return () => {
+      active = false;
+      if (timer !== undefined) window.clearTimeout(timer);
+      if (interval !== undefined) window.clearInterval(interval);
+      toast.dismiss("nexora-sale-promotion");
+    };
   }, []);
   return null;
 }
