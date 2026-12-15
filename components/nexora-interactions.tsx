@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 export function MotionReveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   return (
     <motion.div
-      className={className}
+      className={`motion-reveal ${className}`.trim()}
       initial={{ opacity: 0, y: 30, filter: "blur(5px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
       viewport={{ once: true, amount: 0.01, margin: "0px" }}
