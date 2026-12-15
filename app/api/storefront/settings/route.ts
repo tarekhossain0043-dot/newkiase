@@ -27,7 +27,7 @@ const storefrontDefaults = {
 const storefrontKeys = Object.keys(storefrontDefaults);
 const paymentKeys = ["cod_enabled","bkash_enabled","nagad_enabled","bkash_number","nagad_number","bkash_instructions","nagad_instructions"];
 const appearanceDefaults = { theme: "light", primary_color: "#5b4bdb", accent_color: "#d8ed8b", page_background: "#f7f6f1", text_color: "#24241f", muted_color: "#77766f", card_background: "#ffffff", page_background_image: "", font_family: "DM Sans", border_radius: "4px" };
-const loadingDefaults = { enabled: true, style: "spinner", label: "Loading your experience…", background: "#f7f6f1", color: "#5b4bdb", duration_ms: 450 };
+const loadingDefaults = { enabled: true, style: "spinner", label: "Loading your experience…", background: "#f7f6f1", color: "#5b4bdb", duration_ms: 450 };\nconst saleToastDefaults = { enabled: false, title: "Special offer!", message: "Enjoy our latest sale. Shop now!", discount_text: "Up to 27% OFF", interval_seconds: 45, duration_ms: 5000, position: "bottom-right" };
 
 const paymentDefaults = {
   cod_enabled: true,
@@ -42,7 +42,7 @@ const paymentDefaults = {
 export async function GET() {
   try {
     const db = createSupabaseServiceClient();
-    const [{ data: storefront }, { data: payment }, { data: banners }, { data: brands }, { data: appearance }, { data: loading }] = await Promise.all([
+    const [{ data: storefront }, { data: payment }, { data: banners }, { data: brands }, { data: appearance }, { data: loading }, { data: saleToast }] = await Promise.all([
       db.from("site_settings").select("value").eq("key", "storefront").maybeSingle(),
       db.from("site_settings").select("value").eq("key", "payment").maybeSingle(),
       db.from("banners").select("id,title,subtitle,image_path,cta_label,cta_href,sort_order").eq("is_active", true).or("starts_at.is.null,starts_at.lte." + new Date().toISOString()).or("ends_at.is.null,ends_at.gt." + new Date().toISOString()).order("sort_order").limit(10),
@@ -56,7 +56,7 @@ export async function GET() {
       banners: banners ?? [],
       brands: Array.isArray(brands?.value) ? brands.value.filter((x: any) => x && x.is_active !== false) : [],
       appearance: { ...appearanceDefaults, ...(appearance?.value && typeof appearance.value === "object" ? appearance.value : {}) },
-      loading: { ...loadingDefaults, ...(loading?.value && typeof loading.value === "object" ? loading.value : {}) },
+      loading: { ...loadingDefaults, ...(loading?.value && typeof loading.value === "object" ? loading.value : {}) },\n      sale_toast: { ...saleToastDefaults, ...(saleToast?.value && typeof saleToast.value === "object" ? saleToast.value : {}) },
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     console.error("[storefront settings]", error);
